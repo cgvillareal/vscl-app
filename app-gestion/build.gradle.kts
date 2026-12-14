@@ -14,6 +14,8 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.common)
+    implementation(projects.core.network)
+    implementation(projects.core.database)
     implementation(projects.feature.claimsAdmin)
     implementation(projects.core.claims)
     implementation(projects.core.notifications)

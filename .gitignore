@@ -1,0 +1,22 @@
+# Gradle / build
+.gradle/
+build/
+.kotlin/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio: se versionan solo los estilos de código compartidos
+.idea/*
+!.idea/codeStyles/
+*.iml
+
+# Secretos
+google-services.json
+*.jks
+*.keystore
+keystore.properties
+supabase/.env*
+
+.DS_Store

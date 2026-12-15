@@ -24,6 +24,8 @@ dependencies {
     compileOnly(libs.detekt.gradlePlugin)
     compileOnly(libs.ktlint.gradlePlugin)
     compileOnly(libs.kover.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
+    compileOnly(libs.ksp.gradlePlugin)
 }
 
 tasks {
@@ -54,6 +56,10 @@ gradlePlugin {
         register("androidFeature") {
             id = libs.plugins.vscl.android.feature.get().pluginId
             implementationClass = "AndroidFeatureConventionPlugin"
+        }
+        register("androidRoom") {
+            id = libs.plugins.vscl.android.room.get().pluginId
+            implementationClass = "AndroidRoomConventionPlugin"
         }
         register("jvmLibrary") {
             id = libs.plugins.vscl.jvm.library.get().pluginId

@@ -14,6 +14,8 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.common)
+    implementation(projects.core.network)
+    implementation(projects.core.database)
     implementation(projects.feature.home.presentation)
     implementation(projects.feature.home.data)
     implementation(projects.feature.news.presentation)
@@ -37,4 +39,5 @@ dependencies {
     implementation(libs.koin.androidx.compose)
 
     testImplementation(projects.core.testing)
+    testImplementation(libs.koin.test)
 }

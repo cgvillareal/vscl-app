@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_designsystem_severity_low">Baja</string>
+    <string name="core_designsystem_severity_medium">Media</string>
+    <string name="core_designsystem_severity_high">Alta</string>
+    <string name="core_designsystem_retry">Reintentar</string>
+</resources>

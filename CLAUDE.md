@@ -73,7 +73,8 @@ Fallas que el scraper debe normalizar:
 - Año mal rotulado (ORD 470 dice “2020” dentro de 2026; ORD 145 dice “2026” dentro de 2016) → tomar el año de la sección.
 - Slugs inestables (“donde-alojarse - Copy”, “donde-comer-2”) → no depender del slug.
 - Si la cantidad de fichas cae más de 30 %, el job falla y no publica.
-- Pendiente: verificar si `/wp-json/wp/v2/posts` responde (no se pudo comprobar).
+- `/wp-json/wp/v2/posts` responde (verificado el 2026-12-14): los avisos salen de la WP REST API.
+- ORD 192-2018 BIS y 184-2018 tienen el título como enlace → `url = null` y `BROKEN_LINK`.
 
 ## APIs y servicios gratuitos
 

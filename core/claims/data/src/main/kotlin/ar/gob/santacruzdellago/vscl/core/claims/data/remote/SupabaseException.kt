@@ -15,11 +15,19 @@ class SupabaseException(val status: Int, val code: String?, override val message
     val isBusinessRule: Boolean get() = code == "P0001"
     val isDuplicate: Boolean get() = status == CONFLICT || code == CONFLICT.toString() || "already exists" in message
     val isServerError: Boolean get() = status >= SERVER_ERROR
+    val isNotSignedIn: Boolean get() = code == NOT_SIGNED_IN
+    val isInvalidCredentials: Boolean get() = status == BAD_REQUEST && code == "invalid_credentials"
 
     companion object {
+        /** Sin sesión del personal: la app vuelve al login. */
+        const val NOT_SIGNED_IN = "NOT_SIGNED_IN"
+        private const val BAD_REQUEST = 400
+        private const val UNAUTHORIZED = 401
         private const val CONFLICT = 409
         private const val SERVER_ERROR = 500
         private val json = Json { ignoreUnknownKeys = true }
+
+        fun notSignedIn() = SupabaseException(UNAUTHORIZED, NOT_SIGNED_IN, "Sin sesión")
 
         fun parse(status: Int, body: String): SupabaseException {
             val obj = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()

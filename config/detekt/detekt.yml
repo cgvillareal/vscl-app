@@ -5,6 +5,9 @@ config:
   validation: true
 
 naming:
+  # En Compose un archivo agrupa composables con su clase de soporte (ServiceActions, destinos de navegación).
+  MatchingDeclarationName:
+    active: false
   FunctionNaming:
     ignoreAnnotated: ['Composable']
   TopLevelPropertyNaming:

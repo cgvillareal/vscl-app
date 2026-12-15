@@ -46,13 +46,12 @@ class ClaimDaoTest {
         createdAt: Long = 0,
         reference: String? = null,
         isMine: Boolean = true,
-    ) =
-        ClaimEntity(
-            id = id, code = null, typeId = 2, typeName = "Bache", status = "RECIBIDO", severity = "MEDIA",
-            reportedSeverity = "MEDIA", description = "Pozo en la esquina", lat = -31.37, lng = -64.52, address = null,
-            reference = reference, contact = null, areaName = null, createdAt = createdAt, dueAt = null, isMine = isMine,
-            syncState = syncState, rejection = null,
-        )
+    ) = ClaimEntity(
+        id = id, code = null, typeId = 2, typeName = "Bache", status = "RECIBIDO", severity = "MEDIA",
+        reportedSeverity = "MEDIA", description = "Pozo en la esquina", lat = -31.37, lng = -64.52, address = null,
+        reference = reference, contact = null, areaName = null, createdAt = createdAt, dueAt = null,
+        isMine = isMine, syncState = syncState, rejection = null,
+    )
 
     private fun event(id: Long, claimId: String) =
         ClaimEventEntity(id, claimId, "STATUS", "ASIGNADO", null, "MEDIA", "Obras Públicas", null, id)

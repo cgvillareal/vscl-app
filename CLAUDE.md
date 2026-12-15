@@ -35,7 +35,7 @@ vscl-app/
 │   ├── database/         # Room: DAOs, entidades, FTS digesto, cola de reclamos
 │   ├── datastore/
 │   ├── location/         # FusedLocation + Georef / Nominatim
-│   ├── claims/           # dominio y datos de reclamos compartidos por las dos apps
+│   ├── claims/           # domain (Kotlin puro) y data (Supabase, cola offline): compartidos por las dos apps
 │   ├── notifications/    # FCM, canales, deep links, registro de tokens
 │   ├── common/           # dispatchers, UiText, extensiones
 │   └── testing/          # fakes, MainDispatcherRule, builders
@@ -167,6 +167,7 @@ RECHAZADO → (terminal)
 - `pg_cron` horario marca vencidos y escala al supervisor, y a la Secretaría de Gobierno a las 48 h. Las altas sin respuesta escalan a las 2 h.
 - Vistas de métricas: `v_area_performance`.
 - Auth: vecino con login anónimo (opcionalmente vinculado a un e-mail); personal con e-mail.
+- La app lee `supabase.url` y `supabase.anonKey` (clave pública) de `local.properties`; nunca se versionan. Guía en `docs/fase-5.md`.
 - Tests SQL con pgTAP en la base local de Supabase.
 
 ## Push

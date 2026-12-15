@@ -32,6 +32,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ar.gob.santacruzdellago.vscl.R
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.Dimens
+import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimDetailDestination
+import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimFormDestination
+import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimsDestination
+import ar.gob.santacruzdellago.vscl.feature.claims.navigation.claimsScreens
 import ar.gob.santacruzdellago.vscl.feature.digest.presentation.navigation.DigestDestination
 import ar.gob.santacruzdellago.vscl.feature.digest.presentation.navigation.digestScreen
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.QuickAccess
@@ -48,7 +52,6 @@ import ar.gob.santacruzdellago.vscl.feature.services.presentation.navigation.ser
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.ListingDestination
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.TourismDestination
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.tourismScreens
-import ar.gob.santacruzdellago.vscl.navigation.ClaimsDestination
 import ar.gob.santacruzdellago.vscl.navigation.TopLevelDestination
 
 /**
@@ -102,7 +105,19 @@ fun VsclApp(navController: NavHostController = rememberNavController()) {
                 modifier = screenModifier,
             )
             mapScreen(onOpenListing = { navController.navigate(ListingDestination(it)) }, modifier = screenModifier)
-            composable<ClaimsDestination> { ComingSoon(R.string.coming_soon_claims, screenModifier) }
+            claimsScreens(
+                onNewClaim = { navController.navigate(ClaimFormDestination) },
+                onOpenClaim = { navController.navigate(ClaimDetailDestination(it)) },
+                onCloseForm = navController::navigateUp,
+                // El formulario se reemplaza por el seguimiento: “atrás” vuelve a la lista.
+                onSubmitted = { id ->
+                    navController.navigate(ClaimDetailDestination(id)) {
+                        popUpTo<ClaimFormDestination> { inclusive = true }
+                    }
+                },
+                onCloseDetail = navController::navigateUp,
+                modifier = screenModifier,
+            )
             digestScreen(modifier = screenModifier)
         }
     }
@@ -134,6 +149,8 @@ private fun titleFor(destination: NavDestination): Int = when {
     destination.hasRoute(ListingDestination::class) -> R.string.title_listing
     destination.hasRoute(MapDestination::class) -> R.string.title_map
     destination.hasRoute(ClaimsDestination::class) -> R.string.tab_claims
+    destination.hasRoute(ClaimFormDestination::class) -> R.string.title_claim_form
+    destination.hasRoute(ClaimDetailDestination::class) -> R.string.title_claim_detail
     destination.hasRoute(DigestDestination::class) -> R.string.title_digest
     else -> R.string.app_name
 }
@@ -146,18 +163,4 @@ private fun NavHostController.navigateToTab(route: Any) = navigate(route) {
     popUpTo(graph.findStartDestination().id) { saveState = true }
     launchSingleTop = true
     restoreState = true
-}
-
-@Composable
-private fun ComingSoon(messageRes: Int, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .fillMaxSize()
-            .padding(Dimens.SpaceL),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(stringResource(R.string.coming_soon), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(messageRes), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-    }
 }

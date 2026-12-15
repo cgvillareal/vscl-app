@@ -3,6 +3,7 @@ package ar.gob.santacruzdellago.vscl.core.database
 import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import ar.gob.santacruzdellago.vscl.core.database.dao.ClaimDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.HolidayDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.ListingDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.NoticeDao
@@ -10,6 +11,10 @@ import ar.gob.santacruzdellago.vscl.core.database.dao.OrdinanceDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.ServiceDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.SyncMetadataDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.WeatherDao
+import ar.gob.santacruzdellago.vscl.core.database.entity.ClaimEntity
+import ar.gob.santacruzdellago.vscl.core.database.entity.ClaimEventEntity
+import ar.gob.santacruzdellago.vscl.core.database.entity.ClaimPhotoEntity
+import ar.gob.santacruzdellago.vscl.core.database.entity.ClaimTypeEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.HolidayEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.ListingEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.NoticeEntity
@@ -33,13 +38,18 @@ import ar.gob.santacruzdellago.vscl.core.database.entity.WeatherEntity
         ListingEntity::class,
         OrdinanceEntity::class,
         OrdinanceFtsEntity::class,
+        ClaimTypeEntity::class,
+        ClaimEntity::class,
+        ClaimPhotoEntity::class,
+        ClaimEventEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 abstract class VsclDatabase : RoomDatabase() {
@@ -50,6 +60,7 @@ abstract class VsclDatabase : RoomDatabase() {
     abstract fun holidayDao(): HolidayDao
     abstract fun listingDao(): ListingDao
     abstract fun ordinanceDao(): OrdinanceDao
+    abstract fun claimDao(): ClaimDao
 
     companion object {
         const val NAME = "vscl.db"

@@ -7,12 +7,15 @@ import org.jsoup.nodes.Document
 object Fixtures {
     const val BASE_URL = "https://santacruzdellago.gob.ar/"
 
+    /** `""` es la portada (fixture `home.html`). */
     fun page(name: String): Document {
-        val html = checkNotNull(javaClass.getResource("/fixtures/$name.html")) { "Falta el fixture $name" }.readText()
-        return Jsoup.parse(html, "$BASE_URL$name/")
+        val file = name.ifEmpty { "home" }
+        val html = checkNotNull(javaClass.getResource("/fixtures/$file.html")) { "Falta el fixture $file" }.readText()
+        return Jsoup.parse(html, if (name.isEmpty()) BASE_URL else "$BASE_URL$name/")
     }
 
     val accommodations: Document get() = page("donde-alojarse-2026")
     val gastronomy: Document get() = page("donde-comer-2")
     val digest: Document get() = page("digesto")
+    val home: Document get() = page("")
 }

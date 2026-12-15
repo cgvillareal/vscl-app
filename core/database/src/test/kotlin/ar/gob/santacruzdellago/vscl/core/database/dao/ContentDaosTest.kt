@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import ar.gob.santacruzdellago.vscl.core.database.VsclDatabase
 import ar.gob.santacruzdellago.vscl.core.database.entity.HolidayEntity
+import ar.gob.santacruzdellago.vscl.core.database.entity.ListingEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.NoticeEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.ServiceEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.WeatherEntity
@@ -84,5 +85,35 @@ class ContentDaosTest {
     fun `migra de la version 1 a la 2`() {
         migrations.createDatabase("migracion.db", 1).close()
         migrations.runMigrationsAndValidate("migracion.db", 2, true)
+    }
+
+    @Test
+    fun `migra de la version 2 a la 3`() {
+        migrations.createDatabase("migracion3.db", 2).close()
+        migrations.runMigrationsAndValidate("migracion3.db", 3, true)
+    }
+
+    private fun listing(id: String, type: String, position: Int, lat: Double? = null) = ListingEntity(
+        id = id, type = type, name = id, license = "1", categories = "", imageUrl = null, phone = null,
+        whatsapp = null, mapsUrl = null, instagram = null, facebook = null, website = null, email = null,
+        lat = lat, lng = lat?.let { -64.5 }, warnings = "", position = position,
+    )
+
+    @Test
+    fun `fichas por tipo, por id y solo las ubicadas para el mapa`() = runTest {
+        val dao = db.listingDao()
+        dao.replaceType(
+            "ACCOMMODATION",
+            listOf(listing("a2", "ACCOMMODATION", 1, -31.37), listing("a1", "ACCOMMODATION", 0)),
+        )
+        dao.replaceType("GASTRONOMY", listOf(listing("g1", "GASTRONOMY", 0, -31.36)))
+
+        assertEquals(listOf("a1", "a2"), dao.observeByType("ACCOMMODATION").first().map { it.id })
+        assertEquals("g1", dao.observeById("g1").first()?.id)
+        assertEquals(listOf("a2", "g1"), dao.observeLocated().first().map { it.id })
+
+        dao.replaceType("GASTRONOMY", emptyList())
+        assertEquals(listOf("a1", "a2"), dao.observeByType("ACCOMMODATION").first().map { it.id })
+        assertEquals(emptyList<String>(), dao.observeByType("GASTRONOMY").first().map { it.id })
     }
 }

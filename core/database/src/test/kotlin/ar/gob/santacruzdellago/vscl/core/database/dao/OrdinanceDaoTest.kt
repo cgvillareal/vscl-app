@@ -1,0 +1,96 @@
+package ar.gob.santacruzdellago.vscl.core.database.dao
+
+import android.content.Context
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import ar.gob.santacruzdellago.vscl.core.database.VsclDatabase
+import ar.gob.santacruzdellago.vscl.core.database.entity.OrdinanceEntity
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class OrdinanceDaoTest {
+
+    @get:Rule
+    val migrations = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), VsclDatabase::class.java)
+
+    private lateinit var db: VsclDatabase
+    private lateinit var dao: OrdinanceDao
+
+    @Before
+    fun setUp() {
+        db =
+            Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), VsclDatabase::class.java)
+                .allowMainThreadQueries()
+                .build()
+        dao = db.ordinanceDao()
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private fun ord(number: Int, year: Int, title: String, suffix: String? = null) = OrdinanceEntity(
+        id = "ord-$number${suffix.orEmpty().lowercase()}-$year",
+        number = number,
+        suffix = suffix,
+        year = year,
+        title = title,
+        url = null,
+        labeledYear = null,
+        warnings = "",
+    )
+
+    private val digest = listOf(
+        ord(490, 2026, "AUTORIZACIÓN AL D.E.M. A INSTALAR REDUCTORES DE VELOCIDAD"),
+        ord(470, 2026, "AUTORIZACION AL D.E.M PARA LA VENTA DE BIENES DE USO"),
+        ord(192, 2018, "ENTREGASE EN COMODATO A LA POLICIA RODADOS VARIOS.", suffix = "BIS"),
+        ord(192, 2018, "REGIMEN DE PODA DE ARBOLES"),
+        ord(301, 2021, "PODA Y ERRADICACION DE ESPECIES"),
+    )
+
+    @Test
+    fun `lista por anio, mas nuevas primero, y los anios disponibles`() = runTest {
+        dao.replaceAll(digest)
+
+        assertEquals(listOf(490, 470, 301, 192, 192), dao.observe(null).first().map { it.number })
+        assertEquals(listOf(null, "BIS"), dao.observe(2018).first().map { it.suffix })
+        assertEquals(listOf(2026, 2021, 2018), dao.observeYears().first())
+    }
+
+    @Test
+    fun `busca por prefijo sin tildes ni mayusculas y combina con el anio`() = runTest {
+        dao.replaceAll(digest)
+
+        assertEquals(listOf(490, 470), dao.search("autorizacion*", null).first().map { it.number })
+        assertEquals(listOf(301, 192), dao.search("pod*", null).first().map { it.number })
+        assertEquals(listOf(192), dao.search("pod* arbol*", null).first().map { it.number })
+        assertEquals(listOf(301), dao.search("pod*", 2021).first().map { it.number })
+        assertTrue(dao.search("taxis*", null).first().isEmpty())
+    }
+
+    @Test
+    fun `busca por numero y el indice sigue a los reemplazos`() = runTest {
+        dao.replaceAll(digest)
+        assertEquals(listOf(null, "BIS"), dao.observeByNumber(192, null).first().map { it.suffix })
+
+        dao.replaceAll(listOf(ord(1, 2012, "TASAS VIALES")))
+        assertTrue(dao.search("pod*", null).first().isEmpty())
+        assertEquals(1, dao.search("tasas*", null).first().size)
+    }
+
+    @Test
+    fun `migra de la version 3 a la 4`() {
+        migrations.createDatabase("migracion4.db", 3).close()
+        migrations.runMigrationsAndValidate("migracion4.db", 4, true)
+    }
+}

@@ -3,12 +3,14 @@ package ar.gob.santacruzdellago.vscl.core.testing.dao
 import ar.gob.santacruzdellago.vscl.core.database.dao.HolidayDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.ListingDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.NoticeDao
+import ar.gob.santacruzdellago.vscl.core.database.dao.OrdinanceDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.ServiceDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.SyncMetadataDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.WeatherDao
 import ar.gob.santacruzdellago.vscl.core.database.entity.HolidayEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.ListingEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.NoticeEntity
+import ar.gob.santacruzdellago.vscl.core.database.entity.OrdinanceEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.ServiceEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.SyncMetadataEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.WeatherEntity
@@ -97,4 +99,42 @@ class FakeListingDao : ListingDao {
     override suspend fun replaceType(type: String, items: List<ListingEntity>) {
         rows.value = rows.value.filterNot { it.type == type } + items
     }
+}
+
+/**
+ * Imita la búsqueda FTS: cada término de [OrdinanceDao.search] es un prefijo (`poda*`) que debe
+ * aparecer al comienzo de alguna palabra del título, sin distinguir mayúsculas ni tildes.
+ */
+class FakeOrdinanceDao : OrdinanceDao {
+    val rows = MutableStateFlow<List<OrdinanceEntity>>(emptyList())
+    private val order = compareByDescending<OrdinanceEntity> {
+        it.year
+    }.thenByDescending { it.number }.thenBy { it.suffix.orEmpty() }
+
+    override fun observe(year: Int?): Flow<List<OrdinanceEntity>> =
+        rows.map { list -> list.filter { year == null || it.year == year }.sortedWith(order) }
+    override fun search(match: String, year: Int?): Flow<List<OrdinanceEntity>> = observe(year).map { list ->
+        val prefixes = match.split(' ').filter(String::isNotBlank).map { fold(it.removeSuffix("*")) }
+        list.filter { ordinance ->
+            val words = fold(ordinance.title).split(Regex("[^\\p{L}\\p{N}]+"))
+            prefixes.all { prefix -> words.any { it.startsWith(prefix) } }
+        }
+    }
+    override fun observeByNumber(number: Int, year: Int?): Flow<List<OrdinanceEntity>> =
+        observe(year).map { list -> list.filter { it.number == number } }
+    override fun observeYears(): Flow<List<Int>> = rows.map { list ->
+        list.map { it.year }.distinct().sortedDescending()
+    }
+    override suspend fun insertAll(items: List<OrdinanceEntity>) {
+        rows.value += items
+    }
+    override suspend fun deleteAll() {
+        rows.value = emptyList()
+    }
+    override suspend fun replaceAll(items: List<OrdinanceEntity>) {
+        rows.value = items
+    }
+
+    private fun fold(text: String): String =
+        java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
 }

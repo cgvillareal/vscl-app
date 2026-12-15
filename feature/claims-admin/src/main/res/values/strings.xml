@@ -69,7 +69,6 @@
     <string name="feature_claims_admin_status_reabierto">Reabierto</string>
 
     <!-- Detalle -->
-    <string name="feature_claims_admin_back">Volver</string>
     <string name="feature_claims_admin_not_found">El reclamo ya no está en tu bandeja.</string>
     <string name="feature_claims_admin_reported_severity">Severidad reportada: %1$s</string>
     <string name="feature_claims_admin_review_severity">Confirmá o ajustá la severidad.</string>
@@ -85,7 +84,6 @@
     <string name="feature_claims_admin_photo_cierre">Foto de cierre</string>
     <string name="feature_claims_admin_history">Historial</string>
     <string name="feature_claims_admin_history_empty">Sin movimientos todavía.</string>
-    <string name="feature_claims_admin_event_status">%1$s</string>
     <string name="feature_claims_admin_event_status_area">%1$s · %2$s</string>
     <string name="feature_claims_admin_event_severity">Severidad: %1$s → %2$s</string>
     <string name="feature_claims_admin_event_mitigated">Zona asegurada</string>
@@ -167,5 +165,4 @@
     <string name="feature_claims_admin_dashboard_percent">%1$s %%</string>
     <string name="feature_claims_admin_dashboard_rating_value">%1$s ★</string>
     <string name="feature_claims_admin_dashboard_empty">No hay áreas para mostrar.</string>
-    <string name="feature_claims_admin_dashboard_area_row">%1$s: %2$s</string>
 </resources>

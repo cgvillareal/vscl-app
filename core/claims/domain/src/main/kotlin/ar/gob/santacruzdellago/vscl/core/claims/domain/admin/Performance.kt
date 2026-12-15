@@ -28,6 +28,7 @@ data class DashboardTotals(
     val overdue: Int,
     val withinDeadlinePct: Double?,
     val avgRating: Double?,
+    val avgFirstResponseHours: Double?,
     val mitigatedOnTimePct: Double?,
     val highReclassifiedPct: Double?,
 ) {
@@ -38,6 +39,7 @@ data class DashboardTotals(
             overdue = rows.sumOf { it.overdue },
             withinDeadlinePct = rows.weighted({ it.withinDeadlinePct }, { it.resolved }),
             avgRating = rows.weighted({ it.avgRating }, { it.resolved }),
+            avgFirstResponseHours = rows.weighted({ it.avgFirstResponseHours }, { it.created }),
             mitigatedOnTimePct = rows.weighted({ it.mitigatedOnTimePct }, { it.created }),
             highReclassifiedPct = rows.weighted({ it.highReclassifiedPct }, { it.created }),
         )

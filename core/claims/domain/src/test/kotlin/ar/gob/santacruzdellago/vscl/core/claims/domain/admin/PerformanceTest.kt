@@ -22,6 +22,7 @@ class PerformanceTest {
         assertEquals(80.0, totals.withinDeadlinePct!!, 0.001)
         assertEquals(4.0, totals.avgRating!!, 0.001)
         assertNull(totals.mitigatedOnTimePct)
+        assertNull(totals.avgFirstResponseHours)
         assertNull(DashboardTotals.of(emptyList()).withinDeadlinePct)
     }
 

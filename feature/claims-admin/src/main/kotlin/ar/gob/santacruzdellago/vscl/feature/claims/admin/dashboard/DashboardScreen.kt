@@ -71,6 +71,7 @@ fun DashboardScreen(state: DashboardUiState, callbacks: DashboardCallbacks, modi
         }
         if (state.rows.isNotEmpty()) {
             Tiles(state.totals)
+            Metric(R.string.feature_claims_admin_dashboard_first_response, hours(state.totals.avgFirstResponseHours))
             ResolutionByArea(state.byResolution)
             HighSeverity(state.totals)
         }
@@ -175,6 +176,10 @@ private fun Metric(label: Int, value: String) {
 private fun percent(value: Double?): String = value?.let {
     stringResource(R.string.feature_claims_admin_dashboard_percent, NumberFormat.getIntegerInstance(SPANISH).format(it))
 } ?: stringResource(R.string.feature_claims_admin_dashboard_no_data)
+
+@Composable
+private fun hours(value: Double?): String =
+    value?.let(::decimal) ?: stringResource(R.string.feature_claims_admin_dashboard_no_data)
 
 @Composable
 private fun rating(value: Double?): String = value?.let {

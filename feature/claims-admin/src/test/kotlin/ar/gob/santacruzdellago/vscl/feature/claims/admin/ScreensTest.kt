@@ -292,6 +292,8 @@ class ScreensTest {
         compose.onNodeWithText("24").assertIsDisplayed()
         compose.onNodeWithText("87 %").assertIsDisplayed()
         compose.onNodeWithText("4,4 ★").assertIsDisplayed()
+        compose.onNodeWithText("Horas promedio hasta la primera respuesta").assertIsDisplayed()
+        compose.onNodeWithText("2,0").assertIsDisplayed()
         compose.onNodeWithText("9,4").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Sin datos").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("92 %").performScrollTo().assertIsDisplayed()

@@ -120,6 +120,11 @@ private fun ClaimsOsmMap(items: List<InboxItem>, onSelect: (String) -> Unit, mod
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val mapView = remember { createMapView(context) }
     val colors = items.associate { it.claim.id to it.claim.severity.toLevel().accent.toArgb() }
+    // El color acompaña: el texto del marcador dice la severidad (TalkBack y daltonismo).
+    val titles = items.associate { (claim) ->
+        claim.id to
+            stringResource(R.string.feature_claims_admin_map_marker, claim.code, claim.typeName, claim.severity.word())
+    }
     DisposableEffect(lifecycle, mapView) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -143,8 +148,7 @@ private fun ClaimsOsmMap(items: List<InboxItem>, onSelect: (String) -> Unit, mod
                 val claim = item.claim
                 view.overlays += Marker(view).apply {
                     id = claim.id
-                    // El color acompaña: el texto del marcador dice la severidad (TalkBack y daltonismo).
-                    title = "${claim.code} · ${claim.typeName} · severidad ${claim.severity.word()}"
+                    title = titles[claim.id]
                     position = OsmGeoPoint(claim.location.latitude, claim.location.longitude)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     ContextCompat.getDrawable(view.context, R.drawable.feature_claims_admin_pin)?.mutate()?.let { pin ->

@@ -75,6 +75,7 @@ Fallas que el scraper debe normalizar:
 - Si la cantidad de fichas cae más de 30 %, el job falla y no publica.
 - `/wp-json/wp/v2/posts` responde (verificado el 2026-12-14): los avisos salen de la WP REST API.
 - ORD 192-2018 BIS y 184-2018 tienen el título como enlace → `url = null` y `BROKEN_LINK`.
+- Enlaces cortos de Google Maps sin coordenadas → el scraper lee la redirección (`!3d<lat>!4d<lng>`), sin API con clave; si no resuelve, `UNRESOLVED_LOCATION`.
 
 ## APIs y servicios gratuitos
 

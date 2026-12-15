@@ -5,8 +5,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -32,6 +35,9 @@ import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
 import ar.gob.santacruzdellago.vscl.feature.claims.detail.ClaimDetailCallbacks
 import ar.gob.santacruzdellago.vscl.feature.claims.detail.ClaimDetailScreen
 import ar.gob.santacruzdellago.vscl.feature.claims.detail.ClaimDetailUiState
+import ar.gob.santacruzdellago.vscl.feature.claims.detail.RatingForm
+import ar.gob.santacruzdellago.vscl.feature.claims.detail.ResolvedCallbacks
+import ar.gob.santacruzdellago.vscl.feature.claims.detail.ResolvedUiState
 import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormCallbacks
 import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormScreen
 import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormUiState
@@ -359,6 +365,56 @@ class ClaimsScreensTest {
         assertEquals(8, ClaimStatus.entries.map { it.labelRes() }.distinct().size)
         assertEquals(10, ClaimFormError.entries.map { it.messageRes() }.distinct().size)
         assertEquals(3, DeadlineLight.entries.map { it.labelRes() }.distinct().size)
+    }
+
+    @Test
+    fun `reclamo resuelto con estrellas accesibles, calificacion y reapertura con motivo`() {
+        compose.setContent {
+            VsclTheme {
+                ClaimDetailScreen(
+                    state = ClaimDetailUiState(
+                        isLoading = false,
+                        claim = claim("c1", status = ClaimStatus.RESUELTO),
+                        resolved = ResolvedUiState(canRate = true, rating = RatingForm(stars = 3), reopenDaysLeft = 1),
+                    ),
+                    callbacks = ClaimDetailCallbacks(
+                        resolved = ResolvedCallbacks(
+                            onStars = { events += "estrellas $it" },
+                            onSendRating = { events += "calificar" },
+                            onReopen = { events += "reabrir $it" },
+                        ),
+                    ),
+                )
+            }
+        }
+
+        compose.onNodeWithText("¿Cómo te atendimos?").assertIsDisplayed()
+        compose.onNode(hasContentDescription("3 de 5 estrellas") and isSelected()).assertExists()
+        compose.onNodeWithContentDescription("5 de 5 estrellas").assertIsNotSelected().performClick()
+        compose.onNodeWithText("Enviar calificación").performScrollTo().performClick()
+        compose.onNodeWithText("Reabrir reclamo · queda 1 día").performScrollTo().performClick()
+        compose.onNodeWithText("¿Qué sigue sin resolverse? (opcional)").performTextInput("Sigue el pozo")
+        compose.onNodeWithText("Reabrir").performClick()
+
+        assertEquals(listOf("estrellas 5", "calificar", "reabrir Sigue el pozo"), events)
+    }
+
+    @Test
+    fun `calificacion enviada muestra el agradecimiento`() {
+        compose.setContent {
+            VsclTheme {
+                ClaimDetailScreen(
+                    state = ClaimDetailUiState(
+                        isLoading = false,
+                        claim = claim("c1", status = ClaimStatus.RESUELTO),
+                        resolved = ResolvedUiState(canRate = true, rating = RatingForm(stars = 5, isSaved = true)),
+                    ),
+                    callbacks = ClaimDetailCallbacks(),
+                )
+            }
+        }
+        compose.onNodeWithText("¡Gracias por calificar!", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Enviar calificación").assertDoesNotExist()
     }
 
     private fun formCallbacks() = ClaimFormCallbacks(

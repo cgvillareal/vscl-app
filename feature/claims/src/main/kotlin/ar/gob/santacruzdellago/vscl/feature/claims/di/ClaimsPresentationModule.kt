@@ -10,5 +10,5 @@ import org.koin.dsl.module
 val claimsPresentationModule = module {
     viewModelOf(::ClaimsViewModel)
     viewModel { ClaimFormViewModel(get(), get(), get(), get(), get()) }
-    viewModel { (claimId: String) -> ClaimDetailViewModel(claimId, get(), get()) }
+    viewModel { (claimId: String) -> ClaimDetailViewModel(claimId, get(), get(), get()) }
 }

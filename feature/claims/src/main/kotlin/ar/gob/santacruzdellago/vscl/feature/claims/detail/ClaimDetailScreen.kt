@@ -60,6 +60,7 @@ data class ClaimDetailCallbacks(
     val onRefresh: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onDiscard: () -> Unit = {},
+    val resolved: ResolvedCallbacks = ResolvedCallbacks(),
 )
 
 @Composable
@@ -73,12 +74,25 @@ fun ClaimDetailRoute(
     LaunchedEffect(viewModel) { viewModel.onClosed.collect { onClosed() } }
     ClaimDetailScreen(
         state,
-        ClaimDetailCallbacks(viewModel::refresh, viewModel::onRetry, viewModel::onDiscard),
+        ClaimDetailCallbacks(
+            onRefresh = viewModel::refresh,
+            onRetry = viewModel::onRetry,
+            onDiscard = viewModel::onDiscard,
+            resolved = ResolvedCallbacks(
+                onStars = viewModel::onStars,
+                onComment = viewModel::onRatingComment,
+                onSendRating = viewModel::onSendRating,
+                onReopen = viewModel::onReopen,
+            ),
+        ),
         modifier,
     )
 }
 
-/** Boceto 8: estado, severidad con su motivo, plazo con semáforo y texto, e historial. */
+/**
+ * Boceto 8: estado, severidad con su motivo, plazo con semáforo y texto, e historial. Si está resuelto,
+ * suma el boceto 10: antes y después, calificación y reapertura.
+ */
 @Composable
 fun ClaimDetailScreen(state: ClaimDetailUiState, callbacks: ClaimDetailCallbacks, modifier: Modifier = Modifier) {
     val claim = state.claim
@@ -87,7 +101,7 @@ fun ClaimDetailScreen(state: ClaimDetailUiState, callbacks: ClaimDetailCallbacks
             claim?.syncState == SyncState.SENT
         }?.let { StaleDataNotice(it.asString(), callbacks.onRefresh) }
         when {
-            claim != null -> ClaimDetail(claim, state.deadline, callbacks)
+            claim != null -> ClaimDetail(claim, state.deadline, state.resolved, callbacks)
             state.isLoading -> LoadingState()
             else -> EmptyState(title = stringResource(R.string.feature_claims_not_found))
         }
@@ -95,7 +109,12 @@ fun ClaimDetailScreen(state: ClaimDetailUiState, callbacks: ClaimDetailCallbacks
 }
 
 @Composable
-private fun ClaimDetail(claim: Claim, deadline: DeadlineLight?, callbacks: ClaimDetailCallbacks) {
+private fun ClaimDetail(
+    claim: Claim,
+    deadline: DeadlineLight?,
+    resolved: ResolvedUiState?,
+    callbacks: ClaimDetailCallbacks,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -124,6 +143,7 @@ private fun ClaimDetail(claim: Claim, deadline: DeadlineLight?, callbacks: Claim
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        resolved?.let { ResolvedSection(it, callbacks.resolved) }
         if (claim.timeline.isNotEmpty()) Timeline(claim.timeline)
     }
 }
@@ -256,6 +276,37 @@ internal fun DeadlineLight.color(): Color = when (this) {
     DeadlineLight.GREEN -> SeverityLevel.Baja.accent
     DeadlineLight.YELLOW -> SeverityLevel.Media.accent
     DeadlineLight.RED -> SeverityLevel.Alta.accent
+}
+
+@Preview(showBackground = true, heightDp = 1100)
+@Composable
+private fun ResolvedClaimPreview() {
+    val created = Instant.parse("2026-11-01T12:00:00Z")
+    VsclTheme {
+        ClaimDetailScreen(
+            state = ClaimDetailUiState(
+                isLoading = false,
+                claim = Claim(
+                    id = "1",
+                    code = "R-2026-000123",
+                    typeName = "Socavón",
+                    status = ClaimStatus.RESUELTO,
+                    severity = ClaimSeverity.ALTA,
+                    reportedSeverity = ClaimSeverity.ALTA,
+                    description = "Socavón que corta la calle",
+                    areaName = "Obras Públicas",
+                    createdAt = created,
+                    resolvedAt = created.plusSeconds(172_800),
+                ),
+                resolved = ResolvedUiState(
+                    canRate = true,
+                    rating = RatingForm(stars = 4, comment = "Rápido y prolijo"),
+                    reopenDaysLeft = 6,
+                ),
+            ),
+            callbacks = ClaimDetailCallbacks(),
+        )
+    }
 }
 
 @Preview(showBackground = true)

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_map_accommodation">Alojamiento</string>
+    <string name="feature_map_gastronomy">Comida</string>
+    <string name="feature_map_accommodation_one">Alojamiento</string>
+    <string name="feature_map_gastronomy_one">Gastronomía</string>
+    <string name="feature_map_empty">Todavía no hay lugares con ubicación. Abrí Turismo con conexión para descargarlos.</string>
+    <string name="feature_map_open">Ver ficha</string>
+    <string name="feature_map_close">Cerrar</string>
+    <string name="feature_map_attribution">© colaboradores de OpenStreetMap</string>
+</resources>

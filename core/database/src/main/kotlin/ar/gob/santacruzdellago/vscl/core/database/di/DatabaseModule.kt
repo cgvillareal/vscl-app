@@ -10,4 +10,8 @@ val databaseModule = module {
         Room.databaseBuilder(androidContext(), VsclDatabase::class.java, VsclDatabase.NAME).build()
     }
     single { get<VsclDatabase>().syncMetadataDao() }
+    single { get<VsclDatabase>().serviceDao() }
+    single { get<VsclDatabase>().noticeDao() }
+    single { get<VsclDatabase>().weatherDao() }
+    single { get<VsclDatabase>().holidayDao() }
 }

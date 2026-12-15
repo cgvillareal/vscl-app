@@ -55,6 +55,18 @@ internal fun Project.configureQuality() {
 internal fun Project.requireCoverage(minPercent: Int = MIN_COVERAGE) {
     extensions.configure<KoverProjectExtension> {
         reports {
+            // La regla mide ViewModels, mappers y dominio. Los composables se prueban con Compose UI Test
+            // y quedan fuera del porcentaje, igual que el cableado de Koin y la navegación.
+            filters {
+                excludes {
+                    annotatedBy(
+                        "androidx.compose.runtime.Composable",
+                        "androidx.compose.ui.tooling.preview.Preview",
+                    )
+                    classes("*ComposableSingletons*", "*.BuildConfig", "*.R", "*.R\$*")
+                    packages("*.di", "*.navigation")
+                }
+            }
             verify {
                 rule {
                     minBound(minPercent)

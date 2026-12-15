@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, detekt y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      # El daemon de Gradle pide JDK 21 (gradle/gradle-daemon-jvm.properties).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Estilo (ktlint) y análisis estático (detekt)
+        run: ./gradlew ktlintCheck detekt --continue
+
+      - name: Android Lint
+        run: ./gradlew lint --continue
+
+      - name: Tests unitarios y cobertura
+        run: ./gradlew testDebugUnitTest koverXmlReport koverVerify --continue
+
+      - name: APK interno (debug)
+        run: ./gradlew :app:assembleDebug :app-gestion:assembleDebug
+
+      - name: Subir APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: apks-debug
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app-gestion/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Subir reportes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reportes
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          retention-days: 7

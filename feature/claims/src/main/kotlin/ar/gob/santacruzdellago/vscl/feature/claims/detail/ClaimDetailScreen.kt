@@ -272,6 +272,7 @@ internal fun severityName(severity: ClaimSeverity): Int = when (severity) {
 }
 
 /** El color acompaña al texto (“En plazo”, “Por vencer”, “Vencido”), nunca lo reemplaza. */
+@Composable
 internal fun DeadlineLight.color(): Color = when (this) {
     DeadlineLight.GREEN -> SeverityLevel.Baja.accent
     DeadlineLight.YELLOW -> SeverityLevel.Media.accent

@@ -36,7 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.gob.santacruzdellago.vscl.core.claims.domain.MunicipalArea
 import ar.gob.santacruzdellago.vscl.core.designsystem.component.SeverityBadge
 import ar.gob.santacruzdellago.vscl.core.designsystem.component.StaleDataNotice
-import ar.gob.santacruzdellago.vscl.core.designsystem.component.accent
+import ar.gob.santacruzdellago.vscl.core.designsystem.component.mapAccent
 import ar.gob.santacruzdellago.vscl.core.designsystem.text.asString
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.Dimens
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.R
@@ -119,7 +119,7 @@ private fun ClaimsOsmMap(items: List<InboxItem>, onSelect: (String) -> Unit, mod
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val mapView = remember { createMapView(context) }
-    val colors = items.associate { it.claim.id to it.claim.severity.toLevel().accent.toArgb() }
+    val colors = items.associate { it.claim.id to it.claim.severity.toLevel().mapAccent.toArgb() }
     // El color acompaña: el texto del marcador dice la severidad (TalkBack y daltonismo).
     val titles = items.associate { (claim) ->
         claim.id to

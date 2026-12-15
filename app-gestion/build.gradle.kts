@@ -1,6 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.vscl.android.application.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
+
+// Mismo proyecto de Supabase que la app del vecino: URL y clave pública en local.properties (no se versiona).
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+
+fun localProperty(name: String): String = localProperties.getProperty(name).orEmpty().replace("\"", "")
 
 android {
     namespace = "ar.gob.santacruzdellago.vscl.gestion"
@@ -8,6 +18,11 @@ android {
         applicationId = "ar.gob.santacruzdellago.vscl.gestion"
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "SUPABASE_URL", "\"${localProperty("supabase.url")}\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperty("supabase.anonKey")}\"")
+    }
+    buildFeatures {
+        buildConfig = true
     }
 }
 
@@ -15,16 +30,20 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.common)
     implementation(projects.core.network)
-    implementation(projects.core.database)
+    implementation(projects.core.datastore)
     implementation(projects.feature.claimsAdmin)
     implementation(projects.core.claims.data)
     implementation(projects.core.notifications)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.compose.material.icons.core)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
     testImplementation(projects.core.testing)
+    testImplementation(libs.koin.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.ktor.client.mock)
 }

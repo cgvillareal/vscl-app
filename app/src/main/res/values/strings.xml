@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCL</string>
-    <string name="placeholder_subtitle">Villa Santa Cruz del Lago</string>
+    <string name="back">Volver</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_tourism">Turismo</string>
+    <string name="tab_claims">Reclamos</string>
+    <string name="tab_digest">Digesto</string>
+    <string name="tab_more">Más</string>
+    <string name="title_services">Servicios y contacto</string>
+    <string name="title_news">Avisos municipales</string>
+    <string name="title_notice">Aviso</string>
+    <string name="title_digest">Digesto municipal</string>
+    <string name="coming_soon">Próximamente</string>
+    <string name="coming_soon_tourism">Alojamientos, gastronomía y mapa llegan en la próxima versión.</string>
+    <string name="coming_soon_claims">Vas a poder reportar luminarias, baches y más, con foto y ubicación.</string>
+    <string name="coming_soon_digest">Búsqueda de ordenanzas por texto y por año.</string>
 </resources>

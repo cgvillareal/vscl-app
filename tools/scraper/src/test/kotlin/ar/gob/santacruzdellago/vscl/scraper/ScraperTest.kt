@@ -23,6 +23,7 @@ class ScraperTest {
         assertEquals("2026-12-14", result.meta.version)
         assertEquals(26, result.meta.counts[Scraper.Files.ACCOMMODATIONS])
         assertEquals(14, result.meta.counts[Scraper.Files.GASTRONOMY])
+        assertEquals(2, result.meta.counts[Scraper.Files.NOTICES])
         assertEquals(result.ordinances.items.size, result.meta.counts[Scraper.Files.ORDINANCES])
         assertEquals(emptyList<String>(), result.unparsedOrdinances)
     }

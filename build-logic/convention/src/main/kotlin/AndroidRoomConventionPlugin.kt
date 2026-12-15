@@ -1,4 +1,5 @@
 import androidx.room.gradle.RoomExtension
+import com.android.build.api.dsl.LibraryExtension
 import ar.gob.santacruzdellago.buildlogic.libs
 import ar.gob.santacruzdellago.buildlogic.library
 import org.gradle.api.Plugin
@@ -15,6 +16,10 @@ class AndroidRoomConventionPlugin : Plugin<Project> {
 
             extensions.configure<RoomExtension> {
                 schemaDirectory("$projectDir/schemas")
+            }
+            // MigrationTestHelper lee los esquemas exportados como assets de los tests (Robolectric).
+            extensions.configure<LibraryExtension> {
+                sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
             }
 
             dependencies {

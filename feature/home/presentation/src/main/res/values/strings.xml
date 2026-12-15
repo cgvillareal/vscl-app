@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_home_greeting_morning">Buen día</string>
+    <string name="feature_home_greeting_afternoon">Buenas tardes</string>
+    <string name="feature_home_greeting_night">Buenas noches</string>
+    <string name="feature_home_place">Villa Santa Cruz del Lago</string>
+    <string name="feature_home_quick_access">Accesos rápidos</string>
+    <string name="feature_home_holiday">Feriado: %1$s</string>
+    <string name="feature_home_holiday_today">Es hoy</string>
+    <plurals name="feature_home_holiday_in_days">
+        <item quantity="one">Falta %d día</item>
+        <item quantity="other">Faltan %d días</item>
+    </plurals>
+    <string name="feature_home_access_payments">Pagos</string>
+    <string name="feature_home_access_claims">Reclamos</string>
+    <string name="feature_home_access_guard">Guardia Urbana</string>
+    <string name="feature_home_access_ambulance">Ambulancia</string>
+    <string name="feature_home_access_registry">Registro Civil</string>
+    <string name="feature_home_access_licenses">Licencias</string>
+    <string name="feature_home_weather_clear">Despejado</string>
+    <string name="feature_home_weather_partly_cloudy">Parcialmente nublado</string>
+    <string name="feature_home_weather_cloudy">Nublado</string>
+    <string name="feature_home_weather_fog">Niebla</string>
+    <string name="feature_home_weather_drizzle">Llovizna</string>
+    <string name="feature_home_weather_rain">Lluvia</string>
+    <string name="feature_home_weather_snow">Nieve</string>
+    <string name="feature_home_weather_storm">Tormenta</string>
+    <string name="feature_home_weather_unknown">Clima</string>
+</resources>

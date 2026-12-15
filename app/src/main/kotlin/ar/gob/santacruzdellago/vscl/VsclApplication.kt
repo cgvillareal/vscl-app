@@ -6,6 +6,12 @@ import ar.gob.santacruzdellago.vscl.core.common.di.commonModule
 import ar.gob.santacruzdellago.vscl.core.database.di.databaseModule
 import ar.gob.santacruzdellago.vscl.core.designsystem.image.VsclImageLoader
 import ar.gob.santacruzdellago.vscl.core.network.di.networkModule
+import ar.gob.santacruzdellago.vscl.feature.home.data.di.homeDataModule
+import ar.gob.santacruzdellago.vscl.feature.home.presentation.di.homePresentationModule
+import ar.gob.santacruzdellago.vscl.feature.news.data.di.newsDataModule
+import ar.gob.santacruzdellago.vscl.feature.news.presentation.di.newsPresentationModule
+import ar.gob.santacruzdellago.vscl.feature.services.data.di.servicesDataModule
+import ar.gob.santacruzdellago.vscl.feature.services.presentation.di.servicesPresentationModule
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import org.koin.android.ext.koin.androidContext
@@ -18,7 +24,17 @@ class VsclApplication :
         super.onCreate()
         startKoin {
             androidContext(this@VsclApplication)
-            modules(commonModule, networkModule, databaseModule)
+            modules(
+                commonModule,
+                networkModule,
+                databaseModule,
+                homeDataModule,
+                homePresentationModule,
+                newsDataModule,
+                newsPresentationModule,
+                servicesDataModule,
+                servicesPresentationModule,
+            )
         }
     }
 

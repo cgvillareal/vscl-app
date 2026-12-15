@@ -43,6 +43,7 @@ fun main(args: Array<String>) {
         File(out, ACCOMMODATIONS).writeText(json.encodeToString(result.accommodations))
         File(out, GASTRONOMY).writeText(json.encodeToString(result.gastronomy))
         File(out, ORDINANCES).writeText(json.encodeToString(result.ordinances))
+        File(out, NOTICES).writeText(json.encodeToString(result.notices))
         File(out, META).writeText(json.encodeToString(result.meta))
         options["--services"]?.let { File(it).copyTo(File(out, SERVICES), overwrite = true) }
     }

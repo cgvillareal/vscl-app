@@ -1,0 +1,53 @@
+package ar.gob.santacruzdellago.vscl.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respondError
+import io.ktor.http.HttpStatusCode
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.core.context.loadKoinModules
+import org.koin.dsl.module
+
+/**
+ * Navegación entre pestañas con el grafo real de Koin (VsclApplication en Robolectric).
+ */
+@RunWith(AndroidJUnit4::class)
+class VsclAppTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    /** Sin red real en los tests: toda request responde 503 y las pantallas muestran su estado offline. */
+    @Before
+    fun offline() {
+        loadKoinModules(
+            module {
+                single<HttpClientEngine> { MockEngine { respondError(HttpStatusCode.ServiceUnavailable) } }
+            },
+        )
+    }
+
+    @Test
+    fun `las pestanas sin implementar avisan en que version llegan`() {
+        compose.setContent { VsclTheme { VsclApp() } }
+
+        compose.onNodeWithText("Accesos rápidos").assertIsDisplayed()
+
+        compose.onAllNodesWithText("Digesto")[0].performClick()
+        compose.onNodeWithText("Próximamente").assertIsDisplayed()
+        compose.onNodeWithText("Digesto municipal").assertIsDisplayed()
+
+        compose.onNodeWithText("Más").performClick()
+        compose.onNodeWithText("Servicios y contacto").assertIsDisplayed()
+    }
+}

@@ -19,6 +19,9 @@ enum class ListingWarning {
 
     /** La ficha usa la imagen “no disponible” del sitio. */
     MISSING_IMAGE,
+
+    /** Tiene enlace de mapa pero no se pudieron obtener coordenadas: no aparece en el mapa. */
+    UNRESOLVED_LOCATION,
 }
 
 /** Ficha de alojamiento o gastronomía, tal como la consume la app (contrato JSON v1). */

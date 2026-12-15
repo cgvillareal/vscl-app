@@ -11,13 +11,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import ar.gob.santacruzdellago.vscl.R
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.navigation.HomeDestination
 import ar.gob.santacruzdellago.vscl.feature.services.presentation.navigation.ServicesDestination
+import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.TourismDestination
 import kotlin.reflect.KClass
 import kotlinx.serialization.Serializable
 
-/** Turismo (Fase 3), Reclamos (Fase 5) y Digesto (Fase 4) todavía no existen: muestran “Próximamente”. */
-@Serializable
-data object TourismDestination
-
+/** Reclamos (Fase 5) y Digesto (Fase 4) todavía no existen: muestran “Próximamente”. */
 @Serializable
 data object ClaimsDestination
 

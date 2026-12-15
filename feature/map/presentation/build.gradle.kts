@@ -4,4 +4,5 @@ plugins {
 
 dependencies {
     implementation(projects.feature.map.domain)
+    implementation(libs.osmdroid.android)
 }

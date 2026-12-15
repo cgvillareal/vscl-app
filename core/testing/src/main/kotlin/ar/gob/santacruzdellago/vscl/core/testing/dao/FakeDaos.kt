@@ -1,11 +1,13 @@
 package ar.gob.santacruzdellago.vscl.core.testing.dao
 
 import ar.gob.santacruzdellago.vscl.core.database.dao.HolidayDao
+import ar.gob.santacruzdellago.vscl.core.database.dao.ListingDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.NoticeDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.ServiceDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.SyncMetadataDao
 import ar.gob.santacruzdellago.vscl.core.database.dao.WeatherDao
 import ar.gob.santacruzdellago.vscl.core.database.entity.HolidayEntity
+import ar.gob.santacruzdellago.vscl.core.database.entity.ListingEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.NoticeEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.ServiceEntity
 import ar.gob.santacruzdellago.vscl.core.database.entity.SyncMetadataEntity
@@ -75,5 +77,24 @@ class FakeHolidayDao : HolidayDao {
     override suspend fun replaceYear(year: Int, holidays: List<HolidayEntity>) {
         deleteYear(year)
         insertAll(holidays)
+    }
+}
+
+class FakeListingDao : ListingDao {
+    val rows = MutableStateFlow<List<ListingEntity>>(emptyList())
+    override fun observeByType(type: String): Flow<List<ListingEntity>> =
+        rows.map { list -> list.filter { it.type == type }.sortedBy { it.position } }
+    override fun observeById(id: String): Flow<ListingEntity?> = rows.map { list -> list.find { it.id == id } }
+    override fun observeLocated(): Flow<List<ListingEntity>> = rows.map { list ->
+        list.filter { it.lat != null && it.lng != null }.sortedWith(compareBy({ it.type }, { it.position }))
+    }
+    override suspend fun insertAll(items: List<ListingEntity>) {
+        rows.value += items
+    }
+    override suspend fun deleteByType(type: String) {
+        rows.value = rows.value.filterNot { it.type == type }
+    }
+    override suspend fun replaceType(type: String, items: List<ListingEntity>) {
+        rows.value = rows.value.filterNot { it.type == type } + items
     }
 }

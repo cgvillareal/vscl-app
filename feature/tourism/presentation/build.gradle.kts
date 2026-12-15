@@ -4,4 +4,5 @@ plugins {
 
 dependencies {
     implementation(projects.feature.tourism.domain)
+    implementation(libs.androidx.compose.material.icons.core)
 }

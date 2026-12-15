@@ -3,6 +3,7 @@ package ar.gob.santacruzdellago.vscl.core.designsystem.external
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -22,6 +23,12 @@ class ExternalActions(private val context: Context) {
     fun whatsapp(e164: String) = view("https://wa.me/${e164.filter(Char::isDigit)}")
 
     fun openMap(url: String) = view(url)
+
+    /** Punto en la app de mapas que tenga el vecino (geo URI, sin depender de Google Maps). */
+    fun openLocation(latitude: Double, longitude: Double, label: String) =
+        view("geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(label)})")
+
+    fun email(address: String) = start(Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()))
 
     fun openWeb(url: String) {
         try {

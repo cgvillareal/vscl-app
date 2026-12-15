@@ -38,4 +38,17 @@ class ExternalActionsTest {
         actions.openWeb("https://www.municipalidad.com/vscl/home/menu")
         assertEquals("https://www.municipalidad.com/vscl/home/menu", lastIntent().dataString)
     }
+
+    @Test
+    fun `ubicacion con geo uri y correo`() {
+        actions.openLocation(-31.3684542, -64.5157734, "Rosas del Lago")
+        assertEquals(
+            "geo:-31.3684542,-64.5157734?q=-31.3684542,-64.5157734(Rosas%20del%20Lago)",
+            lastIntent().dataString,
+        )
+        actions.email("info@example.org")
+        val intent = lastIntent()
+        assertEquals(Intent.ACTION_SENDTO, intent.action)
+        assertEquals("mailto:info@example.org", intent.dataString)
+    }
 }

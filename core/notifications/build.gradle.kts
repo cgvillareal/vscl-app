@@ -8,6 +8,9 @@ dependencies {
     implementation(projects.core.common)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    implementation(libs.androidx.core.ktx)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
 
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.ext.junit)

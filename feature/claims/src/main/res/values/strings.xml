@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lista -->
+    <string name="feature_claims_new">Nuevo reclamo</string>
+    <string name="feature_claims_mine">Mis reclamos</string>
+    <string name="feature_claims_following">Reclamos que seguís</string>
+    <string name="feature_claims_empty">Todavía no hiciste reclamos</string>
+    <string name="feature_claims_empty_hint">Contanos qué pasa en tu calle: luminarias, baches, residuos, agua… Lo recibe el área que corresponde y podés seguirlo desde acá.</string>
+    <string name="feature_claims_pending_short">Pendiente de envío</string>
+    <string name="feature_claims_failed_short">No se pudo enviar</string>
+
+    <!-- Estados -->
+    <string name="feature_claims_status_recibido">Recibido</string>
+    <string name="feature_claims_status_asignado">Asignado</string>
+    <string name="feature_claims_status_en_curso">En curso</string>
+    <string name="feature_claims_status_en_espera">En espera</string>
+    <string name="feature_claims_status_derivado">Derivado</string>
+    <string name="feature_claims_status_resuelto">Resuelto</string>
+    <string name="feature_claims_status_rechazado">Rechazado</string>
+    <string name="feature_claims_status_reabierto">Reabierto</string>
+
+    <!-- Formulario -->
+    <string name="feature_claims_form_title">Nuevo reclamo</string>
+    <string name="feature_claims_step">Paso %1$d de 3</string>
+    <string name="feature_claims_step_type">¿Qué pasa?</string>
+    <string name="feature_claims_step_photos">Fotos y descripción</string>
+    <string name="feature_claims_step_location">¿Dónde?</string>
+    <string name="feature_claims_types_empty">No pudimos cargar los tipos de reclamo. Revisá la conexión e intentá de nuevo.</string>
+    <string name="feature_claims_severity_title">¿Qué tan grave es?</string>
+    <string name="feature_claims_severity_baja_help">No impide circular ni pone a nadie en riesgo. Puede esperar.</string>
+    <string name="feature_claims_severity_media_help">Afecta el uso normal de la calle o el servicio, con riesgo bajo.</string>
+    <string name="feature_claims_severity_alta_help">Hay riesgo para personas o vehículos, o la calle queda intransitable.</string>
+    <string name="feature_claims_severity_not_offered">Este tipo de reclamo no ofrece severidad Alta.</string>
+    <string name="feature_claims_back">Atrás</string>
+    <string name="feature_claims_next">Siguiente</string>
+    <string name="feature_claims_send">Enviar reclamo</string>
+    <string name="feature_claims_close">Cerrar</string>
+    <string name="feature_claims_description">Descripción</string>
+    <string name="feature_claims_description_counter">%1$d/500</string>
+    <string name="feature_claims_photos">Fotos (hasta 3)</string>
+    <string name="feature_claims_photos_required">Obligatoria para este reclamo</string>
+    <string name="feature_claims_photos_optional">Opcional</string>
+    <string name="feature_claims_gallery">Galería</string>
+    <string name="feature_claims_camera">Cámara</string>
+    <string name="feature_claims_remove_photo">Quitar la foto %1$d</string>
+    <string name="feature_claims_contact">Contacto (opcional)</string>
+    <string name="feature_claims_contact_help">E-mail o teléfono, por si el área necesita más datos.</string>
+    <string name="feature_claims_locate">Usar mi ubicación</string>
+    <string name="feature_claims_locating">Buscando tu ubicación…</string>
+    <string name="feature_claims_pin_help">Mové el mapa hasta que el pin quede sobre el problema.</string>
+    <string name="feature_claims_accuracy">Precisión del GPS: %1$d m</string>
+    <string name="feature_claims_pin_manual">Ubicación ajustada a mano</string>
+    <string name="feature_claims_outside_area">El punto parece estar fuera de Villa Santa Cruz del Lago. Revisá el pin antes de enviar.</string>
+    <string name="feature_claims_reference">Referencia (opcional)</string>
+    <string name="feature_claims_reference_hint">Ej.: frente a la escuela</string>
+    <string name="feature_claims_consent">Acepto que la municipalidad use la foto y la ubicación para atender el reclamo (Ley 25.326).</string>
+    <string name="feature_claims_location_failed">No pudimos leer tu ubicación. Mové el mapa hasta el lugar del problema.</string>
+    <string name="feature_claims_location_denied">Sin permiso de ubicación: mové el mapa hasta el lugar del problema.</string>
+    <string name="feature_claims_map_attribution">© colaboradores de OpenStreetMap</string>
+    <string name="feature_claims_offline_queue">Si no hay conexión, el reclamo se guarda y se envía solo cuando vuelva.</string>
+
+    <!-- Errores del formulario -->
+    <string name="feature_claims_error_type">Elegí el tipo de reclamo.</string>
+    <string name="feature_claims_error_severity">Elegí qué tan grave es.</string>
+    <string name="feature_claims_error_severity_not_allowed">Ese tipo de reclamo no admite esa severidad.</string>
+    <string name="feature_claims_error_description">Contanos qué pasa en 10 a 500 caracteres.</string>
+    <string name="feature_claims_error_photo">Sumá al menos una foto.</string>
+    <string name="feature_claims_error_too_many_photos">Podés subir hasta 3 fotos.</string>
+    <string name="feature_claims_error_location">Marcá el lugar en el mapa.</string>
+    <string name="feature_claims_error_accuracy">La ubicación es poco precisa: ajustá el pin sobre el lugar exacto.</string>
+    <string name="feature_claims_error_contact">Escribí un e-mail o teléfono válido, o dejalo vacío.</string>
+    <string name="feature_claims_error_consent">Para enviar el reclamo tenés que aceptar el uso de la foto y la ubicación.</string>
+
+    <!-- Aviso de emergencia -->
+    <string name="feature_claims_emergency_title">¿Hay peligro ahora?</string>
+    <string name="feature_claims_emergency_body">Si hay personas heridas o peligro inmediato, llamá ahora. La app no reemplaza a emergencias: podés llamar y además enviar el reclamo.</string>
+    <string name="feature_claims_emergency_911">Llamar al 911</string>
+    <string name="feature_claims_emergency_firefighters">Bomberos (100)</string>
+    <string name="feature_claims_emergency_guard">Guardia Urbana: el teléfono está pendiente de confirmar con la municipalidad.</string>
+    <string name="feature_claims_emergency_continue">Seguir con el reclamo</string>
+    <string name="feature_claims_emergency_photo">Los reclamos de severidad Alta llevan foto.</string>
+
+    <!-- Duplicados -->
+    <string name="feature_claims_nearby_title">Ya hay un reclamo igual cerca</string>
+    <string name="feature_claims_nearby_body">%1$s · a %2$d m · %3$s. Si es el mismo problema, sumate: recibís las mismas novedades y el área ve cuántos vecinos lo reportan.</string>
+    <plurals name="feature_claims_nearby_followers">
+        <item quantity="one">%d vecino sumado</item>
+        <item quantity="other">%d vecinos sumados</item>
+    </plurals>
+    <string name="feature_claims_nearby_mine">Ya reportaste o seguís este problema (%1$s).</string>
+    <string name="feature_claims_join">Sumarme</string>
+    <string name="feature_claims_open_existing">Ver el reclamo</string>
+    <string name="feature_claims_create_anyway">Es otro problema</string>
+
+    <!-- Seguimiento -->
+    <string name="feature_claims_detail_title">Seguimiento</string>
+    <string name="feature_claims_not_found">No encontramos este reclamo en el teléfono.</string>
+    <string name="feature_claims_pending">Todavía no se envió. Se enviará solo cuando haya conexión.</string>
+    <string name="feature_claims_failed">No se pudo enviar: %1$s</string>
+    <string name="feature_claims_retry">Reintentar</string>
+    <string name="feature_claims_discard">Descartar</string>
+    <string name="feature_claims_area">Área: %1$s</string>
+    <string name="feature_claims_following_badge">Lo seguís</string>
+    <string name="feature_claims_severity_reported">Vos indicaste %1$s.</string>
+    <string name="feature_claims_severity_adjusted_reason">El área la ajustó: “%1$s”</string>
+    <string name="feature_claims_due">Plazo: %1$s</string>
+    <string name="feature_claims_deadline_green">En plazo</string>
+    <string name="feature_claims_deadline_yellow">Por vencer</string>
+    <string name="feature_claims_deadline_red">Vencido</string>
+    <string name="feature_claims_history">Historial</string>
+    <string name="feature_claims_event_status_area">%1$s · %2$s</string>
+    <string name="feature_claims_event_severity">Severidad: %1$s → %2$s</string>
+    <string name="feature_claims_event_mitigated">Zona asegurada</string>
+    <string name="feature_claims_event_note">Mensaje del área</string>
+
+    <!-- Rechazos del servidor -->
+    <string name="feature_claims_rejection_photo">falta una foto.</string>
+    <string name="feature_claims_rejection_severity">esa severidad no corresponde a este tipo.</string>
+    <string name="feature_claims_rejection_description">la descripción debe tener entre 10 y 500 caracteres.</string>
+    <string name="feature_claims_rejection_area">la ubicación está fuera de la localidad.</string>
+    <string name="feature_claims_rejection_daily">llegaste al límite de 5 reclamos por día. Probá mañana.</string>
+    <string name="feature_claims_rejection_unknown">error inesperado del servidor.</string>
+</resources>

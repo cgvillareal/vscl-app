@@ -49,7 +49,11 @@ class VsclAppTest {
         compose.onNodeWithText("Buscar: poda", substring = true).assertIsDisplayed()
 
         compose.onAllNodesWithText("Reclamos")[0].performClick()
-        compose.onNodeWithText("Próximamente").assertIsDisplayed()
+        compose.onNodeWithText("Todavía no hiciste reclamos").assertIsDisplayed()
+        compose.onNodeWithText("Nuevo reclamo", useUnmergedTree = true).performClick()
+        compose.onNodeWithText("Paso 1 de 3").assertIsDisplayed()
+        compose.onNodeWithText("Cerrar").performClick()
+        compose.onNodeWithText("Todavía no hiciste reclamos").assertIsDisplayed()
 
         compose.onAllNodesWithText("Turismo")[0].performClick()
         compose.onNodeWithText("Buscar alojamiento o comida").assertIsDisplayed()

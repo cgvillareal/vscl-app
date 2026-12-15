@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.vscl.android.application.compose)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// Proyecto de Supabase: URL y clave pública (anon/publishable) en local.properties, que no se versiona.
+// Sin ellas la app compila igual y los reclamos esperan en la cola local.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+
+fun localProperty(name: String): String = localProperties.getProperty(name).orEmpty().replace("\"", "")
 
 android {
     namespace = "ar.gob.santacruzdellago.vscl"
@@ -9,6 +19,11 @@ android {
         applicationId = "ar.gob.santacruzdellago.vscl"
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "SUPABASE_URL", "\"${localProperty("supabase.url")}\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperty("supabase.anonKey")}\"")
+    }
+    buildFeatures {
+        buildConfig = true
     }
 }
 
@@ -17,6 +32,8 @@ dependencies {
     implementation(projects.core.common)
     implementation(projects.core.network)
     implementation(projects.core.database)
+    implementation(projects.core.datastore)
+    implementation(projects.core.location)
     implementation(projects.feature.home.presentation)
     implementation(projects.feature.home.data)
     implementation(projects.feature.news.presentation)
@@ -30,7 +47,7 @@ dependencies {
     implementation(projects.feature.map.presentation)
     implementation(projects.feature.map.data)
     implementation(projects.feature.claims)
-    implementation(projects.core.claims)
+    implementation(projects.core.claims.data)
     implementation(projects.core.notifications)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

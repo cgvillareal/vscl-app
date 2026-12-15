@@ -3,5 +3,5 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.core.claims)
+    implementation(projects.core.claims.data)
 }

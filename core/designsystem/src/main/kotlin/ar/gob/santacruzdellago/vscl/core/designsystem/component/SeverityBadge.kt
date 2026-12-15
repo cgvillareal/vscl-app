@@ -51,6 +51,10 @@ fun SeverityBadge(level: SeverityLevel, modifier: Modifier = Modifier) {
     }
 }
 
+/** Color de acento del nivel (semáforo de plazos). Siempre acompaña a un texto, nunca lo reemplaza. */
+val SeverityLevel.accent: Color
+    get() = severityColors(this).second
+
 internal fun SeverityLevel.labelRes(): Int = when (this) {
     SeverityLevel.Baja -> R.string.core_designsystem_severity_low
     SeverityLevel.Media -> R.string.core_designsystem_severity_medium

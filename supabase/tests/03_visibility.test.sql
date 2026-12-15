@@ -1,6 +1,6 @@
 begin;
 \ir 00_helpers.psql
-select plan(12);
+select plan(15);
 
 select tests.new_user('autora@example.org') as autora, tests.new_user('vecino@example.org') as vecino,
        tests.new_user('agente@example.org') as agente, tests.new_user('otra-area@example.org') as otra \gset
@@ -25,6 +25,8 @@ select is((select count(*)::int from public.find_nearby_open_claim(3, -31.3800, 
 select is((select count(*)::int from public.find_nearby_open_claim(2, -31.3702, -64.5171)), 0, 'otro tipo no es duplicado');
 select is(public.join_claim(:'bache', 'ALTA'), 1, 'se suma al reclamo');
 select is((select count(*)::int from public.claims), 1, 'y desde entonces lo ve');
+select throws_ok('select contact from public.claims', '42501', null, 'pero no el contacto de la autora');
+select is((select is_mine from public.citizen_claims where id = :'bache'), false, 'figura como seguido');
 select is(
   (select count(*)::int from public.claim_timeline where claim_id = :'bache'), 2,
   've el alta y la nota pública, no la interna'
@@ -33,9 +35,11 @@ select is((select count(*)::int from public.claim_events), 0, 'no lee los evento
 
 select tests.login(:'autora');
 select throws_ok(format($$select public.join_claim(%L)$$, :'bache'), 'P0001', 'OWN_CLAIM', 'no se suma a lo propio');
-update public.claims set description = 'Cambiado por la vecina' where id = :'bache';
-select is((select description from public.claims where id = :'bache'), 'Calle intransitable después de la lluvia',
-  'nadie actualiza reclamos directamente');
+select throws_ok(
+  format($$update public.claims set description = 'Cambiado por la vecina' where id = %L$$, :'bache'),
+  '42501', null, 'nadie actualiza reclamos directamente'
+);
+select is((select is_mine from public.citizen_claims where id = :'bache'), true, 'la vista marca lo propio');
 
 select tests.login(:'agente');
 select is((select count(*)::int from public.claim_events where claim_id = :'bache'), 3, 'el área ve todo el historial');

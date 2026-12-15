@@ -54,6 +54,28 @@ create policy "historial completo para el personal" on public.claim_events for s
 create policy "tokens propios" on public.device_tokens for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- Quien se suma a un reclamo no debe ver quién lo hizo ni su contacto (Ley 25.326): esas dos columnas
+-- quedan fuera del permiso de lectura. Gestión obtiene el contacto con un RPC (Fase 6).
+revoke all on public.claims from anon, authenticated;
+grant select (
+  id, code, type_id, area_id, assignee_id, description, location, address, reference, status,
+  reported_severity, severity, severity_confirmed, first_response_due_at, due_at, mitigation_due_at,
+  mitigated_at, first_response_at, paused_at, resolved_at, rating, created_at, updated_at
+) on public.claims to authenticated;
+
+-- Reclamos del vecino (propios y seguidos) listos para la app: nombres de tipo y área, y si es propio.
+create view public.citizen_claims as
+  select c.id, c.code, c.type_id, t.name as type_name, a.name as area_name, c.status, c.severity,
+         c.reported_severity, c.description, c.address, c.reference, c.created_at, c.due_at, c.resolved_at,
+         c.citizen_id = auth.uid() as is_mine
+  from public.claims c
+  join public.claim_types t on t.id = c.type_id
+  left join public.areas a on a.id = c.area_id
+  where c.citizen_id = auth.uid() or public.is_claim_follower(c.id);
+
+revoke all on public.citizen_claims from anon;
+grant select on public.citizen_claims to authenticated;
+
 -- Historial para el vecino: sin notas internas ni quién actuó. La vista corre con los permisos de su
 -- dueño, así que filtra explícitamente por autor o seguidor.
 create view public.claim_timeline as

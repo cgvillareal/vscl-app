@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.core.database)
     implementation(projects.core.datastore)
+    implementation(projects.core.notifications)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)

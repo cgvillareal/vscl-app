@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import ar.gob.santacruzdellago.vscl.core.claims.domain.GeoPoint
 import ar.gob.santacruzdellago.vscl.core.claims.domain.MunicipalArea
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.Dimens
+import ar.gob.santacruzdellago.vscl.core.designsystem.theme.MapColors
 import ar.gob.santacruzdellago.vscl.feature.claims.R
 import java.io.File
 import kotlin.math.abs
@@ -76,7 +77,7 @@ internal fun LocationPicker(point: GeoPoint?, onMoved: (Double, Double) -> Unit,
         Icon(
             imageVector = Icons.Filled.Place,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
+            tint = MapColors.pin, // el mapa es claro en los dos temas
             // La punta del ícono marca el centro del mapa.
             modifier = Modifier.align(Alignment.Center).padding(bottom = PIN_SIZE).size(PIN_SIZE),
         )

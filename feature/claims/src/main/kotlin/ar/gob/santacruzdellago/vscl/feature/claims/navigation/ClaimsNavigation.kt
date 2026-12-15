@@ -3,6 +3,7 @@ package ar.gob.santacruzdellago.vscl.feature.claims.navigation
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.detail.ClaimDetailRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormRoute
@@ -16,7 +17,7 @@ data object ClaimsDestination
 @Serializable
 data object ClaimFormDestination
 
-/** También es el destino del deep link `vscl://reclamos/{id}` (Fase 7). */
+/** También es el destino del deep link de los avisos (`vscl://reclamos/{id}`). */
 @Serializable
 data class ClaimDetailDestination(val id: String)
 
@@ -31,12 +32,15 @@ fun NavGraphBuilder.claimsScreens(
     onSubmitted: (String) -> Unit,
     onCloseDetail: () -> Unit,
     modifier: Modifier = Modifier,
+    detailDeepLinkBase: String? = null,
 ) {
     composable<ClaimsDestination> { ClaimsRoute(onNewClaim, onOpenClaim, modifier) }
     composable<ClaimFormDestination> {
         ClaimFormRoute(onClose = onCloseForm, onSubmitted = onSubmitted, onOpenClaim = onSubmitted, modifier = modifier)
     }
-    composable<ClaimDetailDestination> { entry ->
+    composable<ClaimDetailDestination>(
+        deepLinks = listOfNotNull(detailDeepLinkBase?.let { navDeepLink<ClaimDetailDestination>(basePath = it) }),
+    ) { entry ->
         ClaimDetailRoute(entry.toRoute<ClaimDetailDestination>().id, onCloseDetail, modifier)
     }
 }

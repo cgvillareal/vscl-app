@@ -69,5 +69,10 @@ class FakeSupabase(now: Instant = Instant.parse("2026-12-15T12:00:00Z")) {
         routes[route] = { respond(body, status, headersOf(HttpHeaders.ContentType, "application/json")) }
     }
 
+    /** RPC `returns void`: PostgREST responde 204 sin cuerpo. */
+    fun onNoContent(route: String) {
+        routes[route] = { respond("", HttpStatusCode.NoContent) }
+    }
+
     fun callsTo(route: String) = calls.filter { "${it.method} ${it.path}" == route }
 }

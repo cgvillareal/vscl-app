@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -89,11 +90,16 @@ fun ClaimsScreen(state: ClaimsUiState, callbacks: ClaimsCallbacks, modifier: Mod
                 }
             }
         }
+        val newClaim = stringResource(R.string.feature_claims_new)
         ExtendedFloatingActionButton(
             onClick = callbacks.onNewClaim,
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text(stringResource(R.string.feature_claims_new)) },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(Dimens.SpaceM),
+            text = { Text(newClaim) },
+            // El texto del botón extendido no llega a la semántica fusionada: TalkBack decía solo “Botón”.
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(Dimens.SpaceM)
+                .semantics { contentDescription = newClaim },
         )
     }
 }

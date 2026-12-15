@@ -3,6 +3,7 @@ package ar.gob.santacruzdellago.vscl.core.claims.data.admin
 import app.cash.turbine.test
 import ar.gob.santacruzdellago.vscl.core.claims.data.FakeLocalFiles
 import ar.gob.santacruzdellago.vscl.core.claims.data.FakeSupabase
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.DeviceTokens
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.Session
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseApi
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseAuth
@@ -31,13 +32,23 @@ class InMemoryStaffProfileStore(var profile: StaffProfileDto? = null) : StaffPro
     }
 }
 
+class RecordingDeviceTokens : DeviceTokens {
+    var unregistered = 0
+    override suspend fun register() = Unit
+    override suspend fun unregister() {
+        unregistered++
+    }
+}
+
 class AdminRepositoriesTest {
     private val supabase = FakeSupabase()
     private val auth =
         SupabaseAuth(supabase.client, supabase.config, supabase.sessions, supabase.clock, anonymous = false)
     private val api = SupabaseApi(supabase.client, supabase.config, auth)
     private val profiles = InMemoryStaffProfileStore()
-    private val staffAuth = SupabaseStaffAuthRepository(auth, api, profiles)
+    private val devices = RecordingDeviceTokens()
+    private var tokenSchedules = 0
+    private val staffAuth = SupabaseStaffAuthRepository(auth, api, profiles, devices) { tokenSchedules++ }
     private val files = FakeLocalFiles(mutableMapOf("/cache/valla.jpg" to byteArrayOf(1, 2)))
     private val inbox = SupabaseAdminClaimsRepository(api, supabase.clock)
     private val actions = SupabaseClaimActionsRepository(api, files, inbox, newId = { "foto-1" })
@@ -53,7 +64,8 @@ class AdminRepositoriesTest {
           "status":"ASIGNADO","severity":"ALTA","reported_severity":"ALTA","severity_confirmed":false,
           "description":"Socavón que corta la calle","contact":"3541 610200","latitude":-31.37,"longitude":-64.51,
           "created_at":"2026-12-15T10:00:00+00:00","due_at":"2026-12-22T10:00:00.5+00:00",
-          "mitigation_due_at":"2026-12-16T10:00:00+00:00","followers":3,"followers_max_severity":"MEDIA"}]
+          "mitigation_due_at":"2026-12-16T10:00:00+00:00","followers":3,"followers_max_severity":"MEDIA",
+          "rating":4,"rating_comment":"Rápido"}]
     """.trimIndent()
 
     @Test
@@ -69,6 +81,7 @@ class AdminRepositoriesTest {
         assertTrue("\"email\":\"ana@vscl.gob.ar\"" in supabase.callsTo("POST /auth/v1/token").single().body)
         assertEquals("Ana Agente", profiles.profile?.displayName)
         assertEquals(profile, staffAuth.profile.first())
+        assertEquals("registra el teléfono para los avisos", 1, tokenSchedules)
     }
 
     @Test
@@ -136,6 +149,7 @@ class AdminRepositoriesTest {
         assertEquals("Ana Agente", staffAuth.refreshProfile().getOrThrow()?.name)
         staffAuth.signOut()
         assertNull(supabase.sessions.session)
+        assertEquals("cada cierre de sesión da de baja el teléfono", 2, devices.unregistered)
     }
 
     @Test
@@ -151,6 +165,7 @@ class AdminRepositoriesTest {
             assertEquals(Instant.parse("2026-12-22T10:00:00.5Z"), claim.dueAt)
             assertEquals(ClaimSeverity.MEDIA, claim.followersMaxSeverity)
             assertTrue(claim.mitigationPending)
+            assertEquals(4 to "Rápido", claim.rating to claim.ratingComment)
         }
         val query = supabase.callsTo("GET /rest/v1/staff_claims").single().query
         assertTrue(

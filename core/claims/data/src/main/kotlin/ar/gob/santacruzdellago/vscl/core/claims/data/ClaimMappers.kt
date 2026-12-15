@@ -77,6 +77,9 @@ internal fun CitizenClaimDto.toEntity(previous: ClaimEntity?) = ClaimEntity(
     isMine = isMine,
     syncState = SyncState.SENT.name,
     rejection = null,
+    resolvedAt = resolvedAt?.let { parseTimestamp(it).toEpochMilli() },
+    rating = rating,
+    ratingComment = ratingComment,
 )
 
 internal fun TimelineEventDto.toEntity() = ClaimEventEntity(
@@ -113,6 +116,9 @@ internal fun ClaimEntity.toDomain(events: List<ClaimEventEntity> = emptyList()) 
     areaName = areaName,
     createdAt = Instant.ofEpochMilli(createdAt),
     dueAt = dueAt?.let(Instant::ofEpochMilli),
+    resolvedAt = resolvedAt?.let(Instant::ofEpochMilli),
+    rating = rating,
+    ratingComment = ratingComment,
     isMine = isMine,
     syncState = enumOrNull<SyncState>(syncState) ?: SyncState.PENDING,
     rejection = enumOrNull<SubmitRejection>(rejection),

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Lista -->
     <string name="feature_claims_new">Nuevo reclamo</string>
     <string name="feature_claims_mine">Mis reclamos</string>
@@ -120,4 +120,26 @@
     <string name="feature_claims_rejection_area">la ubicación está fuera de la localidad.</string>
     <string name="feature_claims_rejection_daily">llegaste al límite de 5 reclamos por día. Probá mañana.</string>
     <string name="feature_claims_rejection_unknown">error inesperado del servidor.</string>
+    <!-- Reclamo resuelto (boceto 10) -->
+    <string name="feature_claims_before">Antes</string>
+    <string name="feature_claims_after">Después</string>
+    <string name="feature_claims_photo_of">Foto: %1$s</string>
+    <string name="feature_claims_no_photo">Sin foto</string>
+    <string name="feature_claims_rating_title">¿Cómo te atendimos?</string>
+    <!-- El total siempre es 5: no hace falta plural. -->
+    <string name="feature_claims_rating_value" tools:ignore="PluralsCandidate">%1$d de %2$d estrellas</string>
+    <string name="feature_claims_rating_selected">Elegida</string>
+    <string name="feature_claims_rating_not_selected">No elegida</string>
+    <string name="feature_claims_rating_comment">Comentario (opcional)</string>
+    <string name="feature_claims_rating_comment_hint">Contanos tu experiencia</string>
+    <string name="feature_claims_rating_send">Enviar calificación</string>
+    <string name="feature_claims_rating_thanks">¡Gracias por calificar! Podés cambiarla mientras el reclamo siga resuelto.</string>
+    <plurals name="feature_claims_reopen">
+        <item quantity="one">Reabrir reclamo · queda %1$d día</item>
+        <item quantity="other">Reabrir reclamo · quedan %1$d días</item>
+    </plurals>
+    <string name="feature_claims_reopen_title">¿Reabrir el reclamo?</string>
+    <string name="feature_claims_reopen_reason">¿Qué sigue sin resolverse? (opcional)</string>
+    <string name="feature_claims_reopen_confirm">Reabrir</string>
+    <string name="feature_claims_cancel">Cancelar</string>
 </resources>

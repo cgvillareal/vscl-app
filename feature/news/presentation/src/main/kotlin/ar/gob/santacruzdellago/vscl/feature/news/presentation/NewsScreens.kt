@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -110,7 +111,7 @@ private fun NoticeCard(notice: NoticeUi, onOpen: (String) -> Unit) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = Dimens.MinTouchTarget)
-            .clickable { onOpen(notice.id) },
+            .clickable(role = Role.Button) { onOpen(notice.id) },
     ) {
         Column(Modifier.padding(Dimens.SpaceM), verticalArrangement = Arrangement.spacedBy(Dimens.SpaceXs)) {
             Text(notice.title, style = MaterialTheme.typography.titleSmall)

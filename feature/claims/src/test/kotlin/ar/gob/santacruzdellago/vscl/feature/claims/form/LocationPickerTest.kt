@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ar.gob.santacruzdellago.vscl.core.claims.domain.GeoPoint
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
+import ar.gob.santacruzdellago.vscl.core.testing.compose.AccessibilityChecks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,8 +21,12 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 @RunWith(AndroidJUnit4::class)
 class LocationPickerTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
     val compose = createComposeRule()
+
+    /** Al final de cada test: áreas táctiles de 48 dp y nombres para TalkBack. */
+    @get:Rule(order = 1)
+    val accessibility = AccessibilityChecks(compose)
 
     private val moves = mutableListOf<Pair<Double, Double>>()
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()

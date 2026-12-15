@@ -42,6 +42,8 @@ internal data class StaffClaimDto(
     @SerialName("resolved_at") val resolvedAt: String? = null,
     val followers: Int = 0,
     @SerialName("followers_max_severity") val followersMaxSeverity: String? = null,
+    val rating: Int? = null,
+    @SerialName("rating_comment") val ratingComment: String? = null,
 )
 
 @Serializable

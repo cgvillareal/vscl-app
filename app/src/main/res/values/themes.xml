@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ventana con el mismo fondo que la superficie de Compose: sin destello al abrir. -->
+    <style name="Theme.Vscl" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/vscl_surface</item>
+    </style>
+
+    <color name="vscl_surface">#FFF8F9FC</color>
+</resources>

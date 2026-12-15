@@ -47,6 +47,8 @@ internal fun StaffClaimDto.toDomain() = InboxClaim(
     resolvedAt = resolvedAt.toInstantOrNull(),
     followers = followers,
     followersMaxSeverity = followersMaxSeverity?.let(ClaimSeverity::valueOf),
+    rating = rating,
+    ratingComment = ratingComment?.takeIf { it.isNotBlank() },
 )
 
 internal fun StaffEventDto.toDomain() = StaffEvent(

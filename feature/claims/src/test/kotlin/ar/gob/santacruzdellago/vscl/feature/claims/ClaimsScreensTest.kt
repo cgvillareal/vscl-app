@@ -5,8 +5,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -29,9 +32,13 @@ import ar.gob.santacruzdellago.vscl.core.claims.domain.SubmitRejection
 import ar.gob.santacruzdellago.vscl.core.claims.domain.SyncState
 import ar.gob.santacruzdellago.vscl.core.common.text.UiText
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
+import ar.gob.santacruzdellago.vscl.core.testing.compose.AccessibilityChecks
 import ar.gob.santacruzdellago.vscl.feature.claims.detail.ClaimDetailCallbacks
 import ar.gob.santacruzdellago.vscl.feature.claims.detail.ClaimDetailScreen
 import ar.gob.santacruzdellago.vscl.feature.claims.detail.ClaimDetailUiState
+import ar.gob.santacruzdellago.vscl.feature.claims.detail.RatingForm
+import ar.gob.santacruzdellago.vscl.feature.claims.detail.ResolvedCallbacks
+import ar.gob.santacruzdellago.vscl.feature.claims.detail.ResolvedUiState
 import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormCallbacks
 import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormScreen
 import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormUiState
@@ -46,8 +53,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ClaimsScreensTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
     val compose = createComposeRule()
+
+    /** Al final de cada test: áreas táctiles de 48 dp y nombres para TalkBack. */
+    @get:Rule(order = 1)
+    val accessibility = AccessibilityChecks(compose)
 
     private val events = mutableListOf<String>()
 
@@ -361,6 +372,82 @@ class ClaimsScreensTest {
         assertEquals(3, DeadlineLight.entries.map { it.labelRes() }.distinct().size)
     }
 
+    @Test
+    fun `reclamo resuelto con estrellas accesibles, calificacion y reapertura con motivo`() {
+        compose.setContent {
+            VsclTheme {
+                ClaimDetailScreen(
+                    state = ClaimDetailUiState(
+                        isLoading = false,
+                        claim = claim("c1", status = ClaimStatus.RESUELTO),
+                        resolved = ResolvedUiState(canRate = true, rating = RatingForm(stars = 3), reopenDaysLeft = 1),
+                    ),
+                    callbacks = ClaimDetailCallbacks(
+                        resolved = ResolvedCallbacks(
+                            onStars = { events += "estrellas $it" },
+                            onSendRating = { events += "calificar" },
+                            onReopen = { events += "reabrir $it" },
+                        ),
+                    ),
+                )
+            }
+        }
+
+        compose.onNodeWithText("¿Cómo te atendimos?").assertIsDisplayed()
+        compose.onNode(hasContentDescription("3 de 5 estrellas") and isSelected()).assertExists()
+        compose.onNodeWithContentDescription("5 de 5 estrellas").assertIsNotSelected().performClick()
+        compose.onNodeWithText("Enviar calificación").performScrollTo().performClick()
+        compose.onNodeWithText("Reabrir reclamo · queda 1 día").performScrollTo().performClick()
+        compose.onNodeWithText("¿Qué sigue sin resolverse? (opcional)").performTextInput("Sigue el pozo")
+        compose.onNodeWithText("Reabrir").performClick()
+
+        assertEquals(listOf("estrellas 5", "calificar", "reabrir Sigue el pozo"), events)
+    }
+
+    @Test
+    fun `calificacion enviada muestra el agradecimiento`() {
+        compose.setContent {
+            VsclTheme {
+                ClaimDetailScreen(
+                    state = ClaimDetailUiState(
+                        isLoading = false,
+                        claim = claim("c1", status = ClaimStatus.RESUELTO),
+                        resolved = ResolvedUiState(canRate = true, rating = RatingForm(stars = 5, isSaved = true)),
+                    ),
+                    callbacks = ClaimDetailCallbacks(),
+                )
+            }
+        }
+        compose.onNodeWithText("¡Gracias por calificar!", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Enviar calificación").assertDoesNotExist()
+    }
+
+    @Test
+    fun `seguimiento resuelto en tema oscuro y con letra al 200 por ciento`() {
+        compose.setContent {
+            LargeFont {
+                VsclTheme(darkTheme = true) {
+                    ClaimDetailScreen(
+                        state = ClaimDetailUiState(
+                            isLoading = false,
+                            claim = claim("c1", status = ClaimStatus.RESUELTO),
+                            resolved = ResolvedUiState(
+                                canRate = true,
+                                rating = RatingForm(stars = 4),
+                                reopenDaysLeft = 3,
+                            ),
+                        ),
+                        callbacks = ClaimDetailCallbacks(),
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Media").assertIsDisplayed()
+        compose.onNodeWithText("4 de 5 estrellas").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Enviar calificación").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Reabrir reclamo · quedan 3 días").performScrollTo().assertIsDisplayed()
+    }
+
     private fun formCallbacks() = ClaimFormCallbacks(
         onBack = { events += "atrás" },
         onNext = { events += "siguiente" },
@@ -395,3 +482,14 @@ private operator fun <T> androidx.compose.runtime.MutableState<T>.getValue(
     thisObj: Any?,
     property: kotlin.reflect.KProperty<*>,
 ): T = value
+
+/** Letra del sistema al 200 % (el máximo de Android 14). */
+@androidx.compose.runtime.Composable
+private fun LargeFont(content: @androidx.compose.runtime.Composable () -> Unit) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides
+            androidx.compose.ui.unit.Density(density.density, fontScale = 2f),
+        content = content,
+    )
+}

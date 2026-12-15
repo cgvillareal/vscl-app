@@ -156,11 +156,12 @@ fun ClaimFormRoute(
     LaunchedEffect(state.step) {
         if (state.step == ClaimFormStep.LOCATION && state.location == null) requestLocation()
     }
+    val afterNotificationPermission = rememberAfterNotificationPermission()
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
-                is ClaimFormEvent.Submitted -> onSubmitted(event.id)
-                is ClaimFormEvent.OpenExisting -> onOpenClaim(event.id)
+                is ClaimFormEvent.Submitted -> afterNotificationPermission { onSubmitted(event.id) }
+                is ClaimFormEvent.OpenExisting -> afterNotificationPermission { onOpenClaim(event.id) }
                 is ClaimFormEvent.Message -> snackbar.showSnackbar(event.text.asString(context.resources))
             }
         }
@@ -349,7 +350,10 @@ private fun PhotosAndDescriptionStep(state: ClaimFormUiState, callbacks: ClaimFo
         state.photos.forEachIndexed { index, photo ->
             Box {
                 VsclAsyncImage(url = photo.path, contentDescription = null, modifier = Modifier.size(PHOTO_SIZE))
-                IconButton(onClick = { callbacks.onRemovePhoto(photo) }, modifier = Modifier.align(Alignment.TopEnd)) {
+                IconButton(
+                    onClick = { callbacks.onRemovePhoto(photo) },
+                    modifier = Modifier.align(Alignment.TopEnd).size(Dimens.MinTouchTarget),
+                ) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(

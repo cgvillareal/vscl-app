@@ -19,6 +19,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -29,6 +31,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ar.gob.santacruzdellago.vscl.core.designsystem.component.LoadingState
+import ar.gob.santacruzdellago.vscl.core.notifications.PushApp
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.login.LoginRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.navigation.AdminClaimDestination
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.navigation.ClaimsMapDestination
@@ -58,6 +61,7 @@ fun GestionApp(viewModel: SessionViewModel = koinViewModel()) {
 
 @Composable
 private fun SignedInApp(navController: NavHostController = rememberNavController()) {
+    NewIntentDeepLinks(navController)
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
     val isDetail = destination?.hasRoute(AdminClaimDestination::class) == true
@@ -80,6 +84,7 @@ private fun SignedInApp(navController: NavHostController = rememberNavController
             claimsAdminScreens(
                 onOpenClaim = { navController.navigate(AdminClaimDestination(it)) },
                 modifier = Modifier.padding(padding),
+                detailDeepLinkBase = PushApp.GESTION.claimDeepLinkBase,
             )
         }
     }
@@ -91,7 +96,7 @@ private fun DetailTopBar(isDetail: Boolean, onBack: () -> Unit) {
     // Las pestañas tienen su propio encabezado (área y rol, período); solo el detalle lleva barra.
     if (!isDetail) return
     TopAppBar(
-        title = { Text(stringResource(R.string.title_claim)) },
+        title = { Text(stringResource(R.string.title_claim), Modifier.semantics { heading() }) },
         navigationIcon = {
             IconButton(onClick = onBack) {
                 @Suppress("DEPRECATION") // Icons.AutoMirrored.Filled.ArrowBack no está en material-icons-core

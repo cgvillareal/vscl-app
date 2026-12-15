@@ -29,6 +29,7 @@ import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.StaffEvent
 import ar.gob.santacruzdellago.vscl.core.common.text.UiText
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclBrand
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
+import ar.gob.santacruzdellago.vscl.core.testing.compose.AccessibilityChecks
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.dashboard.DashboardCallbacks
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.dashboard.DashboardScreen
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.dashboard.DashboardUiState
@@ -54,8 +55,12 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ScreensTest {
-    @get:Rule
+    @get:Rule(order = 0)
     val compose = createComposeRule()
+
+    /** Al final de cada test: áreas táctiles de 48 dp y nombres para TalkBack. */
+    @get:Rule(order = 1)
+    val accessibility = AccessibilityChecks(compose)
 
     private val events = mutableListOf<String>()
 
@@ -255,6 +260,53 @@ class ScreensTest {
 
         // Al cambiar de diálogo el campo de texto puede volver a avisar: alcanza con el orden.
         assertEquals(listOf("área 2", "texto", "cancelar", "foto", "confirmar"), events.distinct())
+    }
+
+    @Test
+    fun `detalle de un reclamo resuelto muestra la calificación del vecino`() {
+        var claim by androidx.compose.runtime.mutableStateOf(
+            inboxClaim().copy(status = ClaimStatus.RESUELTO, rating = 4, ratingComment = "Rápido y prolijo"),
+        )
+        compose.setContent {
+            VsclTheme(brand = VsclBrand.Gestion) {
+                AdminClaimDetailScreen(
+                    AdminClaimDetailUiState(isLoading = false, claim = claim),
+                    AdminDetailCallbacks(),
+                )
+            }
+        }
+        compose.onNodeWithText("Calificación del vecino").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("4 de 5 estrellas").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("“Rápido y prolijo”").performScrollTo().assertIsDisplayed()
+
+        claim = claim.copy(ratingComment = null)
+        compose.onNodeWithText("Sin comentario.").performScrollTo().assertIsDisplayed()
+
+        claim = claim.copy(rating = null)
+        compose.onNodeWithText("Calificación del vecino").assertDoesNotExist()
+    }
+
+    @Test
+    fun `detalle en tema oscuro y con letra al 200 por ciento`() {
+        compose.setContent {
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides
+                    androidx.compose.ui.unit.Density(density.density, fontScale = 2f),
+            ) {
+                VsclTheme(brand = VsclBrand.Gestion, darkTheme = true) {
+                    AdminClaimDetailScreen(
+                        AdminClaimDetailUiState(
+                            isLoading = false,
+                            claim = inboxClaim().copy(status = ClaimStatus.RESUELTO, rating = 5),
+                        ),
+                        AdminDetailCallbacks(),
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Calificación del vecino").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("5 de 5 estrellas").performScrollTo().assertIsDisplayed()
     }
 
     @Test

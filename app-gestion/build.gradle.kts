@@ -20,6 +20,11 @@ android {
         versionName = "0.1.0"
         buildConfigField("String", "SUPABASE_URL", "\"${localProperty("supabase.url")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperty("supabase.anonKey")}\"")
+        // Firebase (avisos push): datos públicos de google-services.json, también en local.properties.
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${localProperty("firebase.projectId")}\"")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "\"${localProperty("firebase.senderId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${localProperty("firebase.apiKey")}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${localProperty("firebase.appId.gestion")}\"")
     }
     buildFeatures {
         buildConfig = true

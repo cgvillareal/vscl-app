@@ -1,7 +1,6 @@
 package ar.gob.santacruzdellago.vscl.feature.map.presentation
 
 import android.content.Context
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -16,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import ar.gob.santacruzdellago.vscl.core.common.geo.VsclLocation
+import ar.gob.santacruzdellago.vscl.core.designsystem.theme.MapColors
 import ar.gob.santacruzdellago.vscl.feature.map.domain.MapPoint
 import ar.gob.santacruzdellago.vscl.feature.map.domain.PlaceKind
 import java.io.File
@@ -42,8 +42,8 @@ internal fun OsmMap(
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val colors = mapOf(
-        PlaceKind.ACCOMMODATION to MaterialTheme.colorScheme.primary,
-        PlaceKind.GASTRONOMY to MaterialTheme.colorScheme.secondary,
+        PlaceKind.ACCOMMODATION to MapColors.accommodation,
+        PlaceKind.GASTRONOMY to MapColors.gastronomy,
     )
     val mapView = remember { createMapView(context) }
 

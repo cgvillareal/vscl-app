@@ -19,13 +19,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ar.gob.santacruzdellago.vscl.core.designsystem.R
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.Dimens
+import ar.gob.santacruzdellago.vscl.core.designsystem.theme.LocalSeverityPalette
+import ar.gob.santacruzdellago.vscl.core.designsystem.theme.SeverityColors
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.SeverityHigh
-import ar.gob.santacruzdellago.vscl.core.designsystem.theme.SeverityHighContainer
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.SeverityLow
-import ar.gob.santacruzdellago.vscl.core.designsystem.theme.SeverityLowContainer
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.SeverityMedium
-import ar.gob.santacruzdellago.vscl.core.designsystem.theme.SeverityMediumContainer
-import ar.gob.santacruzdellago.vscl.core.designsystem.theme.SeverityOnContainer
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
 
 /**
@@ -34,26 +32,37 @@ import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
  */
 @Composable
 fun SeverityBadge(level: SeverityLevel, modifier: Modifier = Modifier) {
-    val (container, dot) = severityColors(level)
+    val colors = level.colors()
     Row(
         modifier = modifier
-            .background(container, RoundedCornerShape(Dimens.CornerM))
+            .background(colors.container, RoundedCornerShape(Dimens.CornerM))
             .padding(horizontal = Dimens.SpaceS, vertical = Dimens.SpaceXs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(Dimens.SpaceS).background(dot, CircleShape))
+        Box(Modifier.size(Dimens.SpaceS).background(colors.accent, CircleShape))
         Spacer(Modifier.width(Dimens.SpaceXs))
         Text(
             text = stringResource(level.labelRes()),
             style = MaterialTheme.typography.labelMedium,
-            color = SeverityOnContainer,
+            color = colors.onContainer,
         )
     }
 }
 
-/** Color de acento del nivel (semáforo de plazos). Siempre acompaña a un texto, nunca lo reemplaza. */
+/** Color de acento del nivel según el tema (semáforo de plazos). Siempre acompaña a un texto. */
 val SeverityLevel.accent: Color
-    get() = severityColors(this).second
+    @Composable get() = colors().accent
+
+/**
+ * Acento para marcadores sobre el mapa: los tiles de OSM son claros en los dos temas, así que se usan
+ * siempre los colores del tema claro.
+ */
+val SeverityLevel.mapAccent: Color
+    get() = when (this) {
+        SeverityLevel.Baja -> SeverityLow
+        SeverityLevel.Media -> SeverityMedium
+        SeverityLevel.Alta -> SeverityHigh
+    }
 
 internal fun SeverityLevel.labelRes(): Int = when (this) {
     SeverityLevel.Baja -> R.string.core_designsystem_severity_low
@@ -61,10 +70,14 @@ internal fun SeverityLevel.labelRes(): Int = when (this) {
     SeverityLevel.Alta -> R.string.core_designsystem_severity_high
 }
 
-private fun severityColors(level: SeverityLevel): Pair<Color, Color> = when (level) {
-    SeverityLevel.Baja -> SeverityLowContainer to SeverityLow
-    SeverityLevel.Media -> SeverityMediumContainer to SeverityMedium
-    SeverityLevel.Alta -> SeverityHighContainer to SeverityHigh
+@Composable
+private fun SeverityLevel.colors(): SeverityColors {
+    val palette = LocalSeverityPalette.current
+    return when (this) {
+        SeverityLevel.Baja -> palette.low
+        SeverityLevel.Media -> palette.medium
+        SeverityLevel.Alta -> palette.high
+    }
 }
 
 @Preview

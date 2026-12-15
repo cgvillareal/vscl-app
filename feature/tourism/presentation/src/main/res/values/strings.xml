@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_tourism_search">Buscar alojamiento o comida</string>
+    <string name="feature_tourism_tab_accommodation">Alojamiento %1$d</string>
+    <string name="feature_tourism_tab_gastronomy">Comida %1$d</string>
+    <string name="feature_tourism_map">Mapa</string>
+    <string name="feature_tourism_empty">No hay fichas que coincidan.</string>
+    <string name="feature_tourism_not_found">Esta ficha ya no está publicada.</string>
+    <string name="feature_tourism_license">Hab. municipal N° %1$s</string>
+    <string name="feature_tourism_whatsapp">WhatsApp</string>
+    <string name="feature_tourism_call">Llamar</string>
+    <string name="feature_tourism_directions">Cómo llegar</string>
+    <string name="feature_tourism_show_on_map">Ver en el mapa</string>
+    <string name="feature_tourism_instagram">Instagram</string>
+    <string name="feature_tourism_facebook">Facebook</string>
+    <string name="feature_tourism_website">Sitio web</string>
+    <string name="feature_tourism_email">Escribir a %1$s</string>
+    <string name="feature_tourism_shared_social">Una red social de esta ficha figura también en otra del sitio municipal: puede no corresponder a este lugar.</string>
+</resources>

@@ -1,8 +1,10 @@
+import com.android.build.api.variant.BuildConfigField
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.vscl.android.application.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 // Proyecto de Supabase: URL y clave pública (anon/publishable) en local.properties, que no se versiona.
@@ -26,9 +28,27 @@ android {
         buildConfigField("String", "FIREBASE_SENDER_ID", "\"${localProperty("firebase.senderId")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${localProperty("firebase.apiKey")}\"")
         buildConfigField("String", "FIREBASE_APP_ID", "\"${localProperty("firebase.appId.vecino")}\"")
+        // Vacío: los datos salen de GitHub Pages. Solo los builds de benchmark aceptan otra URL.
+        buildConfigField("String", "DATA_BASE_URL", "\"\"")
     }
     buildFeatures {
         buildConfig = true
+    }
+}
+
+// Builds de benchmark (Baseline Profiles): pueden leer el JSON de un servidor local para que el perfil
+// cubra listas con datos, p. ej. -Pvscl.dataBaseUrl=http://localhost:8080/ con `adb reverse`.
+// El build publicado no cambia: sin la propiedad y sin tráfico en claro.
+val benchmarkDataBaseUrl = providers.gradleProperty("vscl.dataBaseUrl").orElse("")
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType !in setOf("nonMinifiedRelease", "benchmarkRelease")) return@onVariants
+        variant.buildConfigFields?.put(
+            "DATA_BASE_URL",
+            benchmarkDataBaseUrl.map { BuildConfigField("String", "\"$it\"", "JSON de un servidor local") },
+        )
+        variant.sources.manifests.addStaticManifestFile("src/benchmark/AndroidManifest.xml")
+        variant.sources.res?.addStaticSourceDirectory("src/benchmark/res")
     }
 }
 
@@ -57,6 +77,8 @@ dependencies {
     implementation(projects.core.notifications)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(projects.baselineprofile)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(platform(libs.koin.bom))

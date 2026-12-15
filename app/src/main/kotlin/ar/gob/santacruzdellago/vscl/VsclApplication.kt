@@ -9,6 +9,7 @@ import ar.gob.santacruzdellago.vscl.core.database.di.databaseModule
 import ar.gob.santacruzdellago.vscl.core.datastore.di.dataStoreModule
 import ar.gob.santacruzdellago.vscl.core.designsystem.image.VsclImageLoader
 import ar.gob.santacruzdellago.vscl.core.location.di.locationModule
+import ar.gob.santacruzdellago.vscl.core.network.di.DATA_BASE_URL_PROPERTY
 import ar.gob.santacruzdellago.vscl.core.network.di.networkModule
 import ar.gob.santacruzdellago.vscl.core.notifications.FirebaseConfig
 import ar.gob.santacruzdellago.vscl.core.notifications.FirebaseSetup
@@ -50,6 +51,9 @@ class VsclApplication :
         )
         startKoin {
             androidContext(this@VsclApplication)
+            if (BuildConfig.DATA_BASE_URL.isNotEmpty()) {
+                properties(mapOf(DATA_BASE_URL_PROPERTY to BuildConfig.DATA_BASE_URL))
+            }
             modules(appModules)
         }
         NotificationChannels.register(this, PushApp.VECINO)

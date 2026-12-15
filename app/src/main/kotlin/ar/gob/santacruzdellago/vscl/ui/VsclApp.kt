@@ -38,6 +38,7 @@ import ar.gob.santacruzdellago.vscl.core.notifications.PushApp
 import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimDetailDestination
 import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimFormDestination
 import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimsDestination
+import ar.gob.santacruzdellago.vscl.feature.claims.navigation.MyDataDestination
 import ar.gob.santacruzdellago.vscl.feature.claims.navigation.claimsScreens
 import ar.gob.santacruzdellago.vscl.feature.digest.presentation.navigation.DigestDestination
 import ar.gob.santacruzdellago.vscl.feature.digest.presentation.navigation.digestScreen
@@ -102,7 +103,7 @@ fun VsclApp(navController: NavHostController = rememberNavController()) {
                 modifier = screenModifier,
             )
             newsScreens(onOpenNotice = { navController.navigate(NoticeDestination(it)) }, modifier = screenModifier)
-            servicesScreen(modifier = screenModifier)
+            servicesScreen(modifier = screenModifier, onOpenMyData = { navController.navigate(MyDataDestination) })
             tourismScreens(
                 onOpenListing = { navController.navigate(ListingDestination(it)) },
                 onOpenMap = { navController.navigate(MapDestination()) },
@@ -121,6 +122,7 @@ fun VsclApp(navController: NavHostController = rememberNavController()) {
                     }
                 },
                 onCloseDetail = navController::navigateUp,
+                onCloseMyData = navController::navigateUp,
                 modifier = screenModifier,
                 detailDeepLinkBase = PushApp.VECINO.claimDeepLinkBase,
             )
@@ -158,6 +160,7 @@ private fun titleFor(destination: NavDestination): Int = when {
     destination.hasRoute(ClaimFormDestination::class) -> R.string.title_claim_form
     destination.hasRoute(ClaimDetailDestination::class) -> R.string.title_claim_detail
     destination.hasRoute(DigestDestination::class) -> R.string.title_digest
+    destination.hasRoute(MyDataDestination::class) -> R.string.title_my_data
     else -> R.string.app_name
 }
 

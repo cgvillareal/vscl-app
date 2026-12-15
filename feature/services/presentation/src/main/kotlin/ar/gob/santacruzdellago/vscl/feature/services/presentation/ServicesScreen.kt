@@ -42,7 +42,12 @@ data class ServiceActions(
 )
 
 @Composable
-fun ServicesRoute(focusId: String?, modifier: Modifier = Modifier, viewModel: ServicesViewModel = koinViewModel()) {
+fun ServicesRoute(
+    focusId: String?,
+    modifier: Modifier = Modifier,
+    onOpenMyData: (() -> Unit)? = null,
+    viewModel: ServicesViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val external = rememberExternalActions()
     ServicesScreen(
@@ -51,6 +56,7 @@ fun ServicesRoute(focusId: String?, modifier: Modifier = Modifier, viewModel: Se
         actions = ServiceActions(external::call, external::whatsapp, external::openWeb, external::openMap),
         onRetry = viewModel::refresh,
         modifier = modifier,
+        onOpenMyData = onOpenMyData,
     )
 }
 
@@ -61,6 +67,7 @@ fun ServicesScreen(
     actions: ServiceActions,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenMyData: (() -> Unit)? = null,
 ) {
     if (state.isLoading) {
         LoadingState(modifier)
@@ -93,6 +100,8 @@ fun ServicesScreen(
                     ServiceCard(service, actions, highlighted = service.id == focusId)
                 }
             }
+            // La pantalla “Tus datos” es de reclamos: la conecta la app (ningún feature conoce a otro).
+            onOpenMyData?.let { open -> item(key = "privacidad") { PrivacyEntry(open) } }
         }
     }
 }
@@ -144,6 +153,20 @@ private fun ServiceCategory.titleRes(): Int = when (this) {
     ServiceCategory.EMERGENCY -> R.string.feature_services_section_emergency
     ServiceCategory.PAYMENTS -> R.string.feature_services_section_payments
     ServiceCategory.MUNICIPAL -> R.string.feature_services_section_municipal
+}
+
+@Composable
+private fun PrivacyEntry(onOpen: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceS)) {
+        Text(
+            text = stringResource(R.string.feature_services_privacy_section),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = Dimens.SpaceM).semantics { heading() },
+        )
+        OutlinedButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.feature_services_privacy_my_data))
+        }
+    }
 }
 
 @Preview(showBackground = true)

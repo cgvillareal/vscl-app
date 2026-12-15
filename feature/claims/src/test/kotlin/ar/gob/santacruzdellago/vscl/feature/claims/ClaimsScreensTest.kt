@@ -1,6 +1,9 @@
 package ar.gob.santacruzdellago.vscl.feature.claims
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -45,6 +48,9 @@ import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormUiState
 import ar.gob.santacruzdellago.vscl.feature.claims.list.ClaimsCallbacks
 import ar.gob.santacruzdellago.vscl.feature.claims.list.ClaimsScreen
 import ar.gob.santacruzdellago.vscl.feature.claims.list.ClaimsUiState
+import ar.gob.santacruzdellago.vscl.feature.claims.privacy.MyDataCallbacks
+import ar.gob.santacruzdellago.vscl.feature.claims.privacy.MyDataScreen
+import ar.gob.santacruzdellago.vscl.feature.claims.privacy.MyDataUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -446,6 +452,40 @@ class ClaimsScreensTest {
         compose.onNodeWithText("4 de 5 estrellas").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Enviar calificación").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Reabrir reclamo · quedan 3 días").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `tus datos explica que se borra, confirma y avisa al terminar`() {
+        var state by mutableStateOf(MyDataUiState())
+        var confirmed = 0
+        compose.setContent {
+            VsclTheme {
+                MyDataScreen(
+                    state = state,
+                    callbacks = MyDataCallbacks(
+                        onAskToDelete = { state = state.copy(confirming = true) },
+                        onDismiss = { state = state.copy(confirming = false) },
+                        onConfirmDelete = { confirmed++ },
+                    ),
+                )
+            }
+        }
+        compose.onNodeWithText("Qué guardamos").assertIsDisplayed()
+        compose.onNodeWithText("sin nada que los vincule a vos", substring = true).assertExists()
+        compose.onNodeWithText("Política de privacidad").performScrollTo().assertIsDisplayed()
+
+        compose.onNodeWithText("Borrar mis datos").performScrollTo().performClick()
+        compose.onNodeWithText("¿Borrar tus datos?").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar").performClick()
+        compose.onNodeWithText("¿Borrar tus datos?").assertDoesNotExist()
+
+        compose.onNodeWithText("Borrar mis datos").performScrollTo().performClick()
+        compose.onNodeWithText("Borrar").performClick()
+        assertEquals(1, confirmed)
+
+        state = MyDataUiState(deleted = true)
+        compose.onNodeWithText("Listo: borramos tus datos de la app y del servidor.").assertIsDisplayed()
+        compose.onNodeWithText("Volver").assertIsDisplayed()
     }
 
     private fun formCallbacks() = ClaimFormCallbacks(

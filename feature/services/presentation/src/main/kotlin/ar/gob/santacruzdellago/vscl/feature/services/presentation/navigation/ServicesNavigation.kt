@@ -11,8 +11,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ServicesDestination(val focusId: String? = null)
 
-fun NavGraphBuilder.servicesScreen(modifier: Modifier = Modifier) {
+fun NavGraphBuilder.servicesScreen(modifier: Modifier = Modifier, onOpenMyData: (() -> Unit)? = null) {
     composable<ServicesDestination> { entry ->
-        ServicesRoute(focusId = entry.toRoute<ServicesDestination>().focusId, modifier = modifier)
+        ServicesRoute(
+            focusId = entry.toRoute<ServicesDestination>().focusId,
+            modifier = modifier,
+            onOpenMyData = onOpenMyData,
+        )
     }
 }

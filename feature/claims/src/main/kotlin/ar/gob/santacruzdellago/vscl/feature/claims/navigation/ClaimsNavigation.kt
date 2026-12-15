@@ -8,6 +8,7 @@ import androidx.navigation.toRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.detail.ClaimDetailRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.form.ClaimFormRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.list.ClaimsRoute
+import ar.gob.santacruzdellago.vscl.feature.claims.privacy.MyDataRoute
 import kotlinx.serialization.Serializable
 
 /** Pestaña “Reclamos”: los propios y los seguidos. */
@@ -16,6 +17,10 @@ data object ClaimsDestination
 
 @Serializable
 data object ClaimFormDestination
+
+/** “Tus datos”: qué se guarda y el borrado (Ley 25.326). Se llega desde “Más”. */
+@Serializable
+data object MyDataDestination
 
 /** También es el destino del deep link de los avisos (`vscl://reclamos/{id}`). */
 @Serializable
@@ -33,7 +38,9 @@ fun NavGraphBuilder.claimsScreens(
     onCloseDetail: () -> Unit,
     modifier: Modifier = Modifier,
     detailDeepLinkBase: String? = null,
+    onCloseMyData: () -> Unit = onCloseDetail,
 ) {
+    composable<MyDataDestination> { MyDataRoute(onDone = onCloseMyData, modifier = modifier) }
     composable<ClaimsDestination> { ClaimsRoute(onNewClaim, onOpenClaim, modifier) }
     composable<ClaimFormDestination> {
         ClaimFormRoute(onClose = onCloseForm, onSubmitted = onSubmitted, onOpenClaim = onSubmitted, modifier = modifier)

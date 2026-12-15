@@ -42,6 +42,15 @@ interface ResolvedClaimRepository {
     suspend fun photos(id: String): Result<ClaimPhotos>
 }
 
+/**
+ * Derecho de supresión (Ley 25.326, art. 16). Borra la cuenta anónima del vecino, el contacto de sus
+ * reclamos y todo lo guardado en el teléfono. Los reclamos siguen como registro municipal, sin vínculo
+ * con la persona.
+ */
+interface PrivacyRepository {
+    suspend fun deleteMyData(): Result<Unit>
+}
+
 /** URLs de las fotos de un reclamo para el antes y después (boceto 10). */
 data class ClaimPhotos(val before: List<String>, val after: List<String>)
 

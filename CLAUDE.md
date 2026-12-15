@@ -165,7 +165,8 @@ RECHAZADO → (terminal)
 - Bucket de fotos privado con URLs firmadas.
 - Límite de 5 reclamos por día por usuario.
 - `pg_cron` horario marca vencidos y escala al supervisor, y a la Secretaría de Gobierno a las 48 h. Las altas sin respuesta escalan a las 2 h.
-- Vistas de métricas: `v_area_performance`.
+- Vistas de métricas: `v_area_performance` (mes en curso) sobre la función `area_performance(desde, hasta)`.
+- Gestión lee `staff_claims` y `staff_claim_events` (con contacto y notas internas, filtradas por área); las alertas de plazos quedan en `staff_alerts`. Alta del personal en `docs/fase-6.md`.
 - Auth: vecino con login anónimo (opcionalmente vinculado a un e-mail); personal con e-mail.
 - La app lee `supabase.url` y `supabase.anonKey` (clave pública) de `local.properties`; nunca se versionan. Guía en `docs/fase-5.md`.
 - Tests SQL con pgTAP en la base local de Supabase.

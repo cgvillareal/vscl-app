@@ -6,6 +6,12 @@ import ar.gob.santacruzdellago.vscl.core.claims.data.FileSystemLocalFiles
 import ar.gob.santacruzdellago.vscl.core.claims.data.LocalFiles
 import ar.gob.santacruzdellago.vscl.core.claims.data.OfflineFirstClaimsRepository
 import ar.gob.santacruzdellago.vscl.core.claims.data.SupabaseClaimTypesRepository
+import ar.gob.santacruzdellago.vscl.core.claims.data.admin.DataStoreStaffProfileStore
+import ar.gob.santacruzdellago.vscl.core.claims.data.admin.StaffProfileStore
+import ar.gob.santacruzdellago.vscl.core.claims.data.admin.SupabaseAdminClaimsRepository
+import ar.gob.santacruzdellago.vscl.core.claims.data.admin.SupabaseClaimActionsRepository
+import ar.gob.santacruzdellago.vscl.core.claims.data.admin.SupabaseGestionDirectory
+import ar.gob.santacruzdellago.vscl.core.claims.data.admin.SupabaseStaffAuthRepository
 import ar.gob.santacruzdellago.vscl.core.claims.data.photo.AndroidPhotoStore
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.DataStoreSessionStore
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SessionStore
@@ -15,19 +21,46 @@ import ar.gob.santacruzdellago.vscl.core.claims.data.work.WorkManagerClaimSyncSc
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimTypesRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimsRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.PhotoStore
+import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.AdminClaimsRepository
+import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.ClaimActionsRepository
+import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.DashboardRepository
+import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.StaffAuthRepository
+import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.StaffDirectoryRepository
+import java.util.UUID
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
-/** Requiere un `SupabaseConfig`, que aporta cada app desde su BuildConfig. */
-val claimsDataModule = module {
+/** Cliente de Supabase. Requiere un `SupabaseConfig`, que aporta cada app desde su BuildConfig. */
+private fun supabaseModule(anonymousSessions: Boolean) = module {
     single<SessionStore> { DataStoreSessionStore(get()) }
-    singleOf(::SupabaseAuth)
+    single { SupabaseAuth(get(), get(), get(), get(), anonymous = anonymousSessions) }
     singleOf(::SupabaseApi)
     single<LocalFiles> { FileSystemLocalFiles }
+    single<PhotoStore> { AndroidPhotoStore(androidContext(), get()) }
+}
+
+/** App del vecino: sesión anónima, cola offline y envío con WorkManager. */
+val claimsDataModule = module {
+    includes(supabaseModule(anonymousSessions = true))
     singleOf(::ClaimUploader)
     single<ClaimSyncScheduler> { WorkManagerClaimSyncScheduler(androidContext()) }
     single<ClaimsRepository> { OfflineFirstClaimsRepository(get(), get(), get(), get(), get(), get()) }
     single<ClaimTypesRepository> { SupabaseClaimTypesRepository(get(), get(), get()) }
-    single<PhotoStore> { AndroidPhotoStore(androidContext(), get()) }
+}
+
+/** VSCL Gestión: sesión con e-mail del personal, bandeja, acciones y tablero. */
+val claimsAdminDataModule = module {
+    includes(supabaseModule(anonymousSessions = false))
+    single<StaffProfileStore> { DataStoreStaffProfileStore(get()) }
+    single { SupabaseStaffAuthRepository(get(), get(), get()) }
+    single<StaffAuthRepository> { get<SupabaseStaffAuthRepository>() }
+    single { SupabaseAdminClaimsRepository(get(), get()) }
+    single<AdminClaimsRepository> { get<SupabaseAdminClaimsRepository>() }
+    single<ClaimActionsRepository> {
+        SupabaseClaimActionsRepository(get(), get(), get(), newId = { UUID.randomUUID().toString() })
+    }
+    single { SupabaseGestionDirectory(get()) }
+    single<StaffDirectoryRepository> { get<SupabaseGestionDirectory>() }
+    single<DashboardRepository> { get<SupabaseGestionDirectory>() }
 }

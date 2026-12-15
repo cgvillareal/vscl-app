@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCL Gestión</string>
-    <string name="placeholder_subtitle">Personal municipal</string>
+    <string name="tab_inbox">Bandeja</string>
+    <string name="tab_map">Mapa</string>
+    <string name="tab_dashboard">Tablero</string>
+    <string name="title_claim">Reclamo</string>
+    <string name="back">Volver</string>
 </resources>

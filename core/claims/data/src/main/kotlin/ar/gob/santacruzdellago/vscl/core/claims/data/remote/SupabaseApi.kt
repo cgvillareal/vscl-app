@@ -14,8 +14,15 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /**
  * Llamadas a PostgREST y Storage con la sesión del vecino. Sin SDK: tres endpoints alcanzan y así no
@@ -50,6 +57,25 @@ class SupabaseApi(private val client: HttpClient, private val config: SupabaseCo
         } catch (e: SupabaseException) {
             if (!e.isDuplicate) throw e
         }
+    }
+
+    /**
+     * URLs firmadas de corta duración para fotos del bucket privado. Devuelve ruta → URL absoluta; las
+     * que el usuario no puede ver no aparecen.
+     */
+    suspend fun signedUrls(bucket: String, paths: List<String>, seconds: Int): Map<String, String> {
+        if (paths.isEmpty()) return emptyMap()
+        val body = buildJsonObject {
+            put("expiresIn", seconds)
+            put("paths", JsonArray(paths.map(::JsonPrimitive)))
+        }
+        val text = send(HttpMethod.Post, "storage/v1/object/sign/$bucket") {
+            contentType(ContentType.Application.Json)
+            setBody(body.toString())
+        }
+        return json.decodeFromString(ListSerializer(SignedUrlDto.serializer()), text)
+            .filter { it.error == null && it.path != null && it.signedUrl != null }
+            .associate { it.path!! to "${config.baseUrl}/storage/v1${it.signedUrl}" }
     }
 
     /** Lectura de tablas públicas (configuración) sin sesión: alcanza con la clave pública. */
@@ -93,6 +119,13 @@ class SupabaseApi(private val client: HttpClient, private val config: SupabaseCo
         }
         error("inalcanzable")
     }
+
+    @Serializable
+    private data class SignedUrlDto(
+        val path: String? = null,
+        @SerialName("signedURL") val signedUrl: String? = null,
+        val error: String? = null,
+    )
 
     private companion object {
         const val MAX_ATTEMPTS = 2

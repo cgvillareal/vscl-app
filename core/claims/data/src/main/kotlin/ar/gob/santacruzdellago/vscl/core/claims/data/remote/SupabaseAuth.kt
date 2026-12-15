@@ -18,14 +18,19 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Login anónimo de Supabase Auth (GoTrue) con renovación del token. El vecino no crea cuenta:
- * la primera vez que envía un reclamo se genera un usuario anónimo y su sesión queda en DataStore.
+ * Supabase Auth (GoTrue) con renovación del token.
+ *
+ * - Vecino ([anonymous] = true): no crea cuenta; la primera vez que envía un reclamo se genera un
+ *   usuario anónimo y su sesión queda en DataStore.
+ * - Personal ([anonymous] = false): entra con e-mail y contraseña; sin sesión, las llamadas fallan con
+ *   [SupabaseException.NOT_SIGNED_IN] y la app vuelve al login.
  */
 class SupabaseAuth(
     private val client: HttpClient,
     private val config: SupabaseConfig,
     private val store: SessionStore,
     private val clock: Clock,
+    private val anonymous: Boolean = true,
 ) {
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
@@ -48,7 +53,22 @@ class SupabaseAuth(
 
     suspend fun currentUserId(): String? = store.load()?.userId
 
-    private suspend fun signInAnonymously(): Session = request("signup", body = "{}")
+    /** Login del personal. Un 400 de GoTrue es “credenciales inválidas”. */
+    suspend fun signInWithPassword(email: String, password: String): Session = mutex.withLock {
+        request(
+            "token",
+            body = json.encodeToString(PasswordBody.serializer(), PasswordBody(email.trim(), password)),
+            grantType = "password",
+        )
+    }
+
+    /** Cierra la sesión en este teléfono (el token deja de usarse aunque el servidor no responda). */
+    suspend fun signOut() = mutex.withLock { store.save(null) }
+
+    private suspend fun signInAnonymously(): Session {
+        if (!anonymous) throw SupabaseException.notSignedIn()
+        return request("signup", body = "{}")
+    }
 
     private suspend fun refresh(current: Session): Session = try {
         request(
@@ -83,6 +103,9 @@ class SupabaseAuth(
         store.save(session)
         return session
     }
+
+    @Serializable
+    private data class PasswordBody(val email: String, val password: String)
 
     @Serializable
     private data class RefreshBody(@SerialName("refresh_token") val refreshToken: String)

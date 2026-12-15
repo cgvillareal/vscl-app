@@ -3,8 +3,6 @@ package ar.gob.santacruzdellago.vscl.core.claims.data.push
 import ar.gob.santacruzdellago.vscl.core.claims.data.FakeSupabase
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseApi
 import ar.gob.santacruzdellago.vscl.core.notifications.PushApp
-import io.ktor.client.engine.mock.respond
-import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -12,8 +10,8 @@ import org.junit.Test
 
 class SupabaseDeviceTokensTest {
     private val supabase = FakeSupabase().apply {
-        routes["POST /rest/v1/rpc/register_device_token"] = { respond("", HttpStatusCode.NoContent) }
-        routes["POST /rest/v1/rpc/unregister_device_token"] = { respond("", HttpStatusCode.NoContent) }
+        onNoContent("POST /rest/v1/rpc/register_device_token")
+        onNoContent("POST /rest/v1/rpc/unregister_device_token")
     }
 
     private fun tokens(token: String? = "fcm-1", app: PushApp = PushApp.VECINO, api: SupabaseApi = supabase.api) =

@@ -56,6 +56,10 @@ data class Claim(
     val areaName: String? = null,
     val createdAt: Instant,
     val dueAt: Instant? = null,
+    val resolvedAt: Instant? = null,
+    /** Calificación propia (1 a 5) y comentario; solo en reclamos propios resueltos. */
+    val rating: Int? = null,
+    val ratingComment: String? = null,
     val isMine: Boolean = true,
     val syncState: SyncState = SyncState.SENT,
     val rejection: SubmitRejection? = null,
@@ -66,6 +70,30 @@ data class Claim(
 fun Claim.deadlineLight(now: Instant): DeadlineLight? {
     val due = dueAt ?: return null
     return if (status.isOpen && syncState == SyncState.SENT) DeadlineLight.of(createdAt, due, now) else null
+}
+
+/** Solo quien hizo el reclamo lo califica, una vez resuelto (y puede cambiar la nota mientras siga así). */
+val Claim.canRate: Boolean
+    get() = isMine && status == ClaimStatus.RESUELTO && syncState == SyncState.SENT
+
+/**
+ * Días que le quedan a quien hizo el reclamo para reabrirlo (7 desde que se resolvió), contando el día
+ * en curso; null si ya no puede o no le corresponde.
+ */
+fun Claim.reopenDaysLeft(now: Instant): Int? {
+    val resolved = resolvedAt?.takeIf { canRate } ?: return null
+    val left = Duration.between(now, resolved.plus(REOPEN_WINDOW)).toMillis()
+    return if (left > 0) ((left + DAY_MS - 1) / DAY_MS).toInt() else null
+}
+
+/** Plazo para reabrir un reclamo resuelto (el servidor aplica el mismo). */
+val REOPEN_WINDOW: Duration = Duration.ofDays(7)
+private val DAY_MS = Duration.ofDays(1).toMillis()
+
+/** Calificación del vecino: estrellas y largo máximo del comentario. */
+object Rating {
+    val range = 1..5
+    const val COMMENT_MAX_LENGTH = 500
 }
 
 /** El área cambió la severidad que eligió el vecino: el seguimiento lo explica con el motivo. */

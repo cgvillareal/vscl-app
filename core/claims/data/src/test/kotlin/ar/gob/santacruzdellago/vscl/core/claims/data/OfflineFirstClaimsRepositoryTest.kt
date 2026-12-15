@@ -158,4 +158,52 @@ class OfflineFirstClaimsRepositoryTest {
         assertNull(idle.findNearby(2, GeoPoint(0.0, 0.0)).getOrThrow())
         assertEquals(SyncState.PENDING, idle.observeClaims().first().single().syncState)
     }
+
+    @Test
+    fun `califica, reabre y trae el antes y despues`() = runTest {
+        supabase.onNoContent("POST /rest/v1/rpc/rate_claim")
+        supabase.on("GET /rest/v1/claim_timeline", body = "[]")
+        supabase.on("POST /rest/v1/rpc/change_claim_status", body = "\"REABIERTO\"")
+        supabase.on(
+            "GET /rest/v1/citizen_claims",
+            body = """[{"id":"c9","code":"R-2026-000009","type_id":2,"type_name":"Bache","status":"RESUELTO",
+               "severity":"MEDIA","reported_severity":"MEDIA","description":"Pozo en la esquina",
+               "created_at":"2026-12-01T12:00:00+00:00","resolved_at":"2026-12-14T10:00:00+00:00",
+               "is_mine":true,"rating":4,"rating_comment":"Rápido"}]""",
+        )
+
+        assertTrue(repository.rate("c9", 4, "  Rápido  ").isSuccess)
+        assertEquals(
+            """{"p_claim_id":"c9","p_rating":4,"p_comment":"Rápido"}""",
+            supabase.callsTo("POST /rest/v1/rpc/rate_claim").single().body,
+        )
+        val claim = repository.observeClaim("c9").first()!!
+        assertEquals(4 to "Rápido", claim.rating to claim.ratingComment)
+        assertEquals(Instant.parse("2026-12-14T10:00:00Z"), claim.resolvedAt)
+
+        assertTrue(repository.reopen("c9", " ").isSuccess)
+        assertEquals(
+            """{"p_claim_id":"c9","p_to":"REABIERTO","p_public_note":null}""",
+            supabase.callsTo("POST /rest/v1/rpc/change_claim_status").single().body,
+        )
+
+        supabase.on(
+            "GET /rest/v1/claim_photos",
+            body = """[{"path":"v/c9/1.jpg","kind":"VECINO"},{"path":"a/c9/fin.jpg","kind":"CIERRE"},
+                {"path":"a/c9/valla.jpg","kind":"MITIGACION"}]""",
+        )
+        supabase.on(
+            "POST /storage/v1/object/sign/claim-photos",
+            body = """[{"path":"v/c9/1.jpg","signedURL":"/object/sign/claim-photos/v/c9/1.jpg?token=a"},
+                {"path":"a/c9/fin.jpg","signedURL":"/object/sign/claim-photos/a/c9/fin.jpg?token=b"},
+                {"path":"a/c9/valla.jpg","signedURL":"/object/sign/claim-photos/a/c9/valla.jpg?token=c"}]""",
+        )
+        val photos = repository.photos("c9").getOrThrow()
+        assertEquals(
+            listOf("https://demo.supabase.co/storage/v1/object/sign/claim-photos/v/c9/1.jpg?token=a"),
+            photos.before,
+        )
+        assertEquals(1, photos.after.size)
+        assertEquals("claim_id=eq.c9", supabase.callsTo("GET /rest/v1/claim_photos").single().query.split("&")[1])
+    }
 }

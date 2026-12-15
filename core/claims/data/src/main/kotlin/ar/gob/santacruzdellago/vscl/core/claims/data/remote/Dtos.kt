@@ -34,7 +34,14 @@ data class CitizenClaimDto(
     @SerialName("created_at") val createdAt: String,
     @SerialName("due_at") val dueAt: String? = null,
     @SerialName("is_mine") val isMine: Boolean,
+    @SerialName("resolved_at") val resolvedAt: String? = null,
+    val rating: Int? = null,
+    @SerialName("rating_comment") val ratingComment: String? = null,
 )
+
+/** Fila de `claim_photos` visible para el vecino. */
+@Serializable
+data class ClaimPhotoDto(val path: String, val kind: String)
 
 /** Fila de la vista `claim_timeline` (sin notas internas). */
 @Serializable

@@ -48,6 +48,9 @@ data class ClaimEntity(
     val isMine: Boolean,
     val syncState: String,
     val rejection: String?,
+    val resolvedAt: Long? = null,
+    val rating: Int? = null,
+    val ratingComment: String? = null,
 )
 
 /** Foto de un reclamo propio: [remotePath] queda en null hasta subirla al bucket. */

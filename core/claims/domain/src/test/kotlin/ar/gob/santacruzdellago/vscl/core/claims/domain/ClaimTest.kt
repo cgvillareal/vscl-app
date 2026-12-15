@@ -74,4 +74,27 @@ class ClaimTest {
         assertEquals(SubmitRejection.DAILY_LIMIT, failed.rejection)
         assertEquals(6, SubmitRejection.entries.size)
     }
+
+    @Test
+    fun `quien hizo el reclamo lo califica y lo puede reabrir durante 7 dias`() {
+        val resolvedAt = Instant.parse("2026-12-10T15:00:00Z")
+        val resolved = claim.copy(status = ClaimStatus.RESUELTO, resolvedAt = resolvedAt)
+
+        assertTrue(resolved.canRate)
+        assertEquals(7, resolved.reopenDaysLeft(resolvedAt))
+        assertEquals(6, resolved.reopenDaysLeft(resolvedAt.plusSeconds(86_400)))
+        assertEquals(1, resolved.reopenDaysLeft(resolvedAt.plus(REOPEN_WINDOW).minusSeconds(60)))
+        assertNull(resolved.reopenDaysLeft(resolvedAt.plus(REOPEN_WINDOW)))
+    }
+
+    @Test
+    fun `quien se sumo o un reclamo abierto no se califica ni se reabre`() {
+        val resolvedAt = Instant.parse("2026-12-10T15:00:00Z")
+        val followed = claim.copy(status = ClaimStatus.RESUELTO, resolvedAt = resolvedAt, isMine = false)
+        assertFalse(followed.canRate)
+        assertNull(followed.reopenDaysLeft(resolvedAt))
+        assertFalse(claim.canRate)
+        assertNull(claim.reopenDaysLeft(resolvedAt))
+        assertNull(claim.copy(status = ClaimStatus.RESUELTO).reopenDaysLeft(resolvedAt))
+    }
 }

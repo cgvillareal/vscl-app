@@ -41,9 +41,12 @@ revoke execute on function public.unregister_device_token(text) from public, ano
 grant execute on function public.register_device_token(text, text) to authenticated;
 grant execute on function public.unregister_device_token(text) to authenticated;
 
--- Calificación (boceto 10): solo quien hizo el reclamo, solo si está resuelto. Puede cambiarla mientras
--- siga resuelto; si lo reabre, la calificación se borra y vuelve a calificar al cierre siguiente.
-create or replace function public.rate_claim(p_claim_id uuid, p_rating int)
+-- Calificación (boceto 10): de 1 a 5 con comentario opcional. Solo quien hizo el reclamo, solo si está
+-- resuelto. Puede cambiarla mientras siga resuelto; si lo reabre, se borra y califica al cierre siguiente.
+alter table public.claims
+  add column rating_comment text check (char_length(rating_comment) <= 500);
+
+create or replace function public.rate_claim(p_claim_id uuid, p_rating int, p_comment text default null)
 returns void
 language plpgsql
 security definer
@@ -65,12 +68,17 @@ begin
   if c.status <> 'RESUELTO' then
     raise exception 'NOT_RESOLVED';
   end if;
-  update public.claims set rating = p_rating, updated_at = now() where id = p_claim_id;
+  if char_length(p_comment) > 500 then
+    raise exception 'COMMENT_TOO_LONG';
+  end if;
+  update public.claims
+  set rating = p_rating, rating_comment = nullif(btrim(p_comment), ''), updated_at = now()
+  where id = p_claim_id;
 end;
 $$;
 
-revoke execute on function public.rate_claim(uuid, int) from public, anon;
-grant execute on function public.rate_claim(uuid, int) to authenticated;
+revoke execute on function public.rate_claim(uuid, int, text) from public, anon;
+grant execute on function public.rate_claim(uuid, int, text) to authenticated;
 
 create or replace function public.claims_clear_rating_on_reopen()
 returns trigger
@@ -79,6 +87,7 @@ as $$
 begin
   if new.status = 'REABIERTO' and old.status = 'RESUELTO' then
     new.rating := null;
+    new.rating_comment := null;
   end if;
   return new;
 end;
@@ -93,7 +102,8 @@ create or replace view public.citizen_claims as
   select c.id, c.code, c.type_id, t.name as type_name, a.name as area_name, c.status, c.severity,
          c.reported_severity, c.description, c.address, c.reference, c.created_at, c.due_at, c.resolved_at,
          c.citizen_id = auth.uid() as is_mine,
-         case when c.citizen_id = auth.uid() then c.rating end as rating
+         case when c.citizen_id = auth.uid() then c.rating end as rating,
+         case when c.citizen_id = auth.uid() then c.rating_comment end as rating_comment
   from public.claims c
   join public.claim_types t on t.id = c.type_id
   left join public.areas a on a.id = c.area_id

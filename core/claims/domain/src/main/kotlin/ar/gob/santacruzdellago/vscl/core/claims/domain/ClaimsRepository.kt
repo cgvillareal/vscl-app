@@ -30,6 +30,21 @@ interface ClaimsRepository {
     suspend fun discard(id: String)
 }
 
+/** Reclamo resuelto (boceto 10): calificación, reapertura y antes y después. */
+interface ResolvedClaimRepository {
+    /** Califica un reclamo propio resuelto (1 a 5) con un comentario opcional. */
+    suspend fun rate(id: String, rating: Int, comment: String?): Result<Unit>
+
+    /** Reabre un reclamo propio resuelto hace menos de 7 días; [reason] es visible para el área. */
+    suspend fun reopen(id: String, reason: String?): Result<Unit>
+
+    /** Fotos del vecino (antes) y del cierre (después), con URLs firmadas de corta duración. */
+    suspend fun photos(id: String): Result<ClaimPhotos>
+}
+
+/** URLs de las fotos de un reclamo para el antes y después (boceto 10). */
+data class ClaimPhotos(val before: List<String>, val after: List<String>)
+
 /**
  * Fotos del formulario: se reducen a 1600 px, se recomprimen en JPEG 80 % (sin EXIF ni ubicación)
  * y se guardan en el almacenamiento privado de la app hasta que se envía el reclamo.

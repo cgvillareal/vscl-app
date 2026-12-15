@@ -27,6 +27,7 @@ import ar.gob.santacruzdellago.vscl.core.claims.data.work.WorkManagerClaimSyncSc
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimTypesRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimsRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.PhotoStore
+import ar.gob.santacruzdellago.vscl.core.claims.domain.ResolvedClaimRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.AdminClaimsRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.ClaimActionsRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.DashboardRepository
@@ -57,7 +58,9 @@ val claimsDataModule = module {
     includes(supabaseModule(anonymousSessions = true))
     singleOf(::ClaimUploader)
     single<ClaimSyncScheduler> { WorkManagerClaimSyncScheduler(androidContext()) }
-    single<ClaimsRepository> { OfflineFirstClaimsRepository(get(), get(), get(), get(), get(), get()) }
+    single { OfflineFirstClaimsRepository(get(), get(), get(), get(), get(), get()) }
+    single<ClaimsRepository> { get<OfflineFirstClaimsRepository>() }
+    single<ResolvedClaimRepository> { get<OfflineFirstClaimsRepository>() }
     single<ClaimTypesRepository> { SupabaseClaimTypesRepository(get(), get(), get()) }
     single<PushListener> { VecinoPushListener(androidContext(), get()) }
 }

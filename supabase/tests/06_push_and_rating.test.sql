@@ -79,10 +79,18 @@ select tests.login(:'vecino');
 select throws_ok(format('select public.rate_claim(%L, 5)', :'bache'), 'P0001', 'NOT_FOUND', 'quien se sumó no califica');
 select tests.login(:'vecina');
 select throws_ok(format('select public.rate_claim(%L, 6)', :'bache'), 'P0001', 'INVALID_RATING', 'de 1 a 5');
-select lives_ok(format('select public.rate_claim(%L, 4)', :'bache'), 'la autora califica');
-select is((select rating from public.citizen_claims where id = :'bache'), 4::smallint, 'y la ve en su lista');
+select lives_ok(format($$select public.rate_claim(%L, 4, '  Rápido, pero quedó un desnivel ')$$, :'bache'), 'la autora califica');
+select results_eq(
+  format('select rating, rating_comment from public.citizen_claims where id = %L', :'bache'),
+  $$values (4::smallint, 'Rápido, pero quedó un desnivel'::text)$$,
+  'y la ve en su lista, con el comentario'
+);
 select public.change_claim_status(:'bache', 'REABIERTO', 'Se volvió a hundir');
-select is((select rating from public.claims where id = :'bache'), null::smallint, 'reabrir borra la calificación');
+select results_eq(
+  format('select rating, rating_comment from public.claims where id = %L', :'bache'),
+  $$values (null::smallint, null::text)$$,
+  'reabrir borra la calificación'
+);
 select tests.logout();
 select results_eq(
   format($$select token from public.push_targets_for_event(

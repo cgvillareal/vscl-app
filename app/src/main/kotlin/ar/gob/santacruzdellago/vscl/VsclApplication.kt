@@ -10,6 +10,8 @@ import ar.gob.santacruzdellago.vscl.core.datastore.di.dataStoreModule
 import ar.gob.santacruzdellago.vscl.core.designsystem.image.VsclImageLoader
 import ar.gob.santacruzdellago.vscl.core.location.di.locationModule
 import ar.gob.santacruzdellago.vscl.core.network.di.networkModule
+import ar.gob.santacruzdellago.vscl.core.notifications.FirebaseConfig
+import ar.gob.santacruzdellago.vscl.core.notifications.FirebaseSetup
 import ar.gob.santacruzdellago.vscl.feature.claims.di.claimsPresentationModule
 import ar.gob.santacruzdellago.vscl.feature.digest.data.di.digestDataModule
 import ar.gob.santacruzdellago.vscl.feature.digest.presentation.di.digestPresentationModule
@@ -34,6 +36,15 @@ class VsclApplication :
     SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
+        FirebaseSetup.initialize(
+            this,
+            FirebaseConfig(
+                BuildConfig.FIREBASE_PROJECT_ID,
+                BuildConfig.FIREBASE_SENDER_ID,
+                BuildConfig.FIREBASE_API_KEY,
+                BuildConfig.FIREBASE_APP_ID,
+            ),
+        )
         startKoin {
             androidContext(this@VsclApplication)
             modules(appModules)

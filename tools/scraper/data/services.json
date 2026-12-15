@@ -1,0 +1,34 @@
+{
+  "version": "2026-12-14",
+  "items": [
+    {
+      "id": "pagos",
+      "name": "Pagos y consulta de deuda",
+      "category": "PAYMENTS",
+      "url": "https://www.municipalidad.com/vscl/home/menu",
+      "pending": false
+    },
+    {
+      "id": "municipalidad",
+      "name": "Municipalidad",
+      "category": "MUNICIPAL",
+      "phone": "+543541684159",
+      "whatsapp": "+5493541684159",
+      "address": "Cruce Ruta Nacional N°38 y Ruta Provincial N°28",
+      "mapsUrl": "https://maps.app.goo.gl/RrRVw5GUFs6EFEcu7",
+      "pending": false
+    },
+    { "id": "guardia-urbana", "name": "Guardia Urbana", "category": "MUNICIPAL", "pending": true },
+    { "id": "ambulancia", "name": "Ambulancia", "category": "MUNICIPAL", "pending": true },
+    { "id": "registro-civil", "name": "Registro Civil", "category": "MUNICIPAL", "pending": true },
+    { "id": "licencias", "name": "Licencia de conducir", "category": "MUNICIPAL", "pending": true },
+    { "id": "dispensario", "name": "Dispensario Dr. Salvador Mazza", "category": "MUNICIPAL", "pending": true },
+    { "id": "emergencias", "name": "Emergencias (policía)", "category": "EMERGENCY", "phone": "911", "pending": false },
+    { "id": "bomberos", "name": "Bomberos", "category": "EMERGENCY", "phone": "100", "pending": false },
+    { "id": "emergencias-medicas", "name": "Emergencias médicas", "category": "EMERGENCY", "phone": "107", "pending": false }
+  ],
+  "social": {
+    "instagram": "https://www.instagram.com/munivillasantacruzdellago/",
+    "facebook": "https://www.facebook.com/MunicipalidadDeVillaSantaCruzDelLago"
+  }
+}

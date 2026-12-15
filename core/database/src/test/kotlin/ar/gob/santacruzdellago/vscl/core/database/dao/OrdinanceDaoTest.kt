@@ -74,6 +74,9 @@ class OrdinanceDaoTest {
         assertEquals(listOf(490, 470), dao.search("autorizacion*", null).first().map { it.number })
         assertEquals(listOf(301, 192), dao.search("pod*", null).first().map { it.number })
         assertEquals(listOf(192), dao.search("pod* arbol*", null).first().map { it.number })
+        // Formato que arma el repositorio: cada prefijo entre comillas (así “or” no es un operador).
+        assertEquals(listOf(192), dao.search("\"pod*\" \"arbol*\"", null).first().map { it.number })
+        assertTrue(dao.search("\"or*\"", null).first().isEmpty())
         assertEquals(listOf(301), dao.search("pod*", 2021).first().map { it.number })
         assertTrue(dao.search("taxis*", null).first().isEmpty())
     }

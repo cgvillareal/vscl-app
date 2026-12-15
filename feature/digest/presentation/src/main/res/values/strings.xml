@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_digest_search">Buscar: poda, taxis, ruidos… o un número</string>
+    <string name="feature_digest_all_years">Todos</string>
+    <plurals name="feature_digest_count">
+        <item quantity="one">%d ordenanza</item>
+        <item quantity="other">%d ordenanzas</item>
+    </plurals>
+    <string name="feature_digest_updated">actualizado %1$s</string>
+    <string name="feature_digest_empty">No encontramos ordenanzas</string>
+    <string name="feature_digest_empty_hint">Probá con otra palabra, con el número (470 o 470-2026) o con “Todos” los años.</string>
+    <string name="feature_digest_pdf">PDF</string>
+    <string name="feature_digest_no_pdf">Sin PDF</string>
+    <string name="feature_digest_open_pdf">abrir el PDF</string>
+    <string name="feature_digest_year_mismatch">Año corregido: el título dice %1$d, se publicó en esta sección.</string>
+    <string name="feature_digest_year_mismatch_unknown">Año corregido según la sección del digesto.</string>
+    <string name="feature_digest_shared_file">Otra ordenanza enlaza el mismo archivo: el PDF puede no ser el de esta.</string>
+    <string name="feature_digest_broken_link">El sitio municipal no tiene un enlace válido para esta ordenanza.</string>
+</resources>

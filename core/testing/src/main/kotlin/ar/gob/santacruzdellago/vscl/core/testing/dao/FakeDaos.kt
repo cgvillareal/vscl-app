@@ -102,7 +102,7 @@ class FakeListingDao : ListingDao {
 }
 
 /**
- * Imita la búsqueda FTS: cada término de [OrdinanceDao.search] es un prefijo (`poda*`) que debe
+ * Imita la búsqueda FTS: cada término de [OrdinanceDao.search] es un prefijo (`"poda*"`) que debe
  * aparecer al comienzo de alguna palabra del título, sin distinguir mayúsculas ni tildes.
  */
 class FakeOrdinanceDao : OrdinanceDao {
@@ -114,7 +114,7 @@ class FakeOrdinanceDao : OrdinanceDao {
     override fun observe(year: Int?): Flow<List<OrdinanceEntity>> =
         rows.map { list -> list.filter { year == null || it.year == year }.sortedWith(order) }
     override fun search(match: String, year: Int?): Flow<List<OrdinanceEntity>> = observe(year).map { list ->
-        val prefixes = match.split(' ').filter(String::isNotBlank).map { fold(it.removeSuffix("*")) }
+        val prefixes = match.split(' ').filter(String::isNotBlank).map { fold(it.trim('"').removeSuffix("*")) }
         list.filter { ordinance ->
             val words = fold(ordinance.title).split(Regex("[^\\p{L}\\p{N}]+"))
             prefixes.all { prefix -> words.any { it.startsWith(prefix) } }

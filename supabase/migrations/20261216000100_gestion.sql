@@ -281,7 +281,8 @@ $$;
 
 revoke execute on function public.escalate_claims(timestamptz) from public, anon, authenticated;
 
-create extension if not exists pg_cron;
+-- En Supabase pg_cron va en pg_catalog (así lo indica su documentación).
+create extension if not exists pg_cron with schema pg_catalog;
 select cron.schedule('escalate-claims', '0 * * * *', 'select public.escalate_claims()');
 
 -- ---------------------------------------------------------------------------

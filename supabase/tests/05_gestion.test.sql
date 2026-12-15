@@ -85,7 +85,8 @@ select tests.login(:'admin');
 select results_eq(
   $$select area_name, open_count, overdue_count, resolved_count, high_reclassified_pct
     from public.area_performance(now() - interval '1 day', now() + interval '1 day') where area_id = 3$$,
-  $$values ('Obras Públicas'::text, 1, 1, 1, 0::numeric)$$,
+  -- Sin altas confirmadas en el período, el % de reclasificadas queda vacío (no 0).
+  $$values ('Obras Públicas'::text, 1, 1, 1, null::numeric)$$,
   'el tablero coincide con los datos'
 );
 

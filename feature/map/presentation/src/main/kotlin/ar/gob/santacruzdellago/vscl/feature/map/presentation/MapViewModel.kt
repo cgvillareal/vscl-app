@@ -2,6 +2,7 @@ package ar.gob.santacruzdellago.vscl.feature.map.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ar.gob.santacruzdellago.vscl.feature.map.domain.MapFilter
 import ar.gob.santacruzdellago.vscl.feature.map.domain.MapPoint
 import ar.gob.santacruzdellago.vscl.feature.map.domain.MapRepository
 import ar.gob.santacruzdellago.vscl.feature.map.domain.PlaceKind
@@ -31,7 +32,7 @@ class MapViewModel(focusId: String?, repository: MapRepository) : ViewModel() {
             kinds,
             id,
         ->
-        val points = all.filter { it.kind in kinds }
+        val points = MapFilter.apply(all, kinds)
         MapUiState(
             isLoading = false,
             points = points,
@@ -40,14 +41,7 @@ class MapViewModel(focusId: String?, repository: MapRepository) : ViewModel() {
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MapUiState())
 
-    /** Siempre queda al menos un tipo visible: ocultar todo dejaría un mapa vacío sin explicación. */
-    fun onToggleKind(kind: PlaceKind) = visibleKinds.update { kinds ->
-        when {
-            kind !in kinds -> kinds + kind
-            kinds.size > 1 -> kinds - kind
-            else -> kinds
-        }
-    }
+    fun onToggleKind(kind: PlaceKind) = visibleKinds.update { MapFilter.toggle(it, kind) }
 
     fun onSelect(id: String) {
         selectedId.value = id

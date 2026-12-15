@@ -3,6 +3,7 @@ package ar.gob.santacruzdellago.vscl.ui
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,7 +39,7 @@ class VsclAppTest {
     }
 
     @Test
-    fun `las pestanas sin implementar avisan en que version llegan`() {
+    fun `navega por las pestanas, turismo y el mapa`() {
         compose.setContent { VsclTheme { VsclApp() } }
 
         compose.onNodeWithText("Accesos rápidos").assertIsDisplayed()
@@ -46,6 +47,13 @@ class VsclAppTest {
         compose.onAllNodesWithText("Digesto")[0].performClick()
         compose.onNodeWithText("Próximamente").assertIsDisplayed()
         compose.onNodeWithText("Digesto municipal").assertIsDisplayed()
+
+        compose.onAllNodesWithText("Turismo")[0].performClick()
+        compose.onNodeWithText("Buscar alojamiento o comida").assertIsDisplayed()
+        compose.onNodeWithText("Mapa").performClick()
+        compose.onNodeWithText("© colaboradores de OpenStreetMap").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Volver").performClick()
+        compose.onNodeWithText("Buscar alojamiento o comida").assertIsDisplayed()
 
         compose.onNodeWithText("Más").performClick()
         compose.onNodeWithText("Servicios y contacto").assertIsDisplayed()

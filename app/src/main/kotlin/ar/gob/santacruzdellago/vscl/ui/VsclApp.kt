@@ -35,16 +35,20 @@ import ar.gob.santacruzdellago.vscl.core.designsystem.theme.Dimens
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.QuickAccess
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.navigation.HomeDestination
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.navigation.homeScreen
+import ar.gob.santacruzdellago.vscl.feature.map.presentation.navigation.MapDestination
+import ar.gob.santacruzdellago.vscl.feature.map.presentation.navigation.mapScreen
 import ar.gob.santacruzdellago.vscl.feature.news.presentation.LatestNoticesSection
 import ar.gob.santacruzdellago.vscl.feature.news.presentation.navigation.NewsDestination
 import ar.gob.santacruzdellago.vscl.feature.news.presentation.navigation.NoticeDestination
 import ar.gob.santacruzdellago.vscl.feature.news.presentation.navigation.newsScreens
 import ar.gob.santacruzdellago.vscl.feature.services.presentation.navigation.ServicesDestination
 import ar.gob.santacruzdellago.vscl.feature.services.presentation.navigation.servicesScreen
+import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.ListingDestination
+import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.TourismDestination
+import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.tourismScreens
 import ar.gob.santacruzdellago.vscl.navigation.ClaimsDestination
 import ar.gob.santacruzdellago.vscl.navigation.DigestDestination
 import ar.gob.santacruzdellago.vscl.navigation.TopLevelDestination
-import ar.gob.santacruzdellago.vscl.navigation.TourismDestination
 
 /**
  * Raíz de la app del vecino. Acá se conectan los features entre sí
@@ -90,7 +94,13 @@ fun VsclApp(navController: NavHostController = rememberNavController()) {
             )
             newsScreens(onOpenNotice = { navController.navigate(NoticeDestination(it)) }, modifier = screenModifier)
             servicesScreen(modifier = screenModifier)
-            composable<TourismDestination> { ComingSoon(R.string.coming_soon_tourism, screenModifier) }
+            tourismScreens(
+                onOpenListing = { navController.navigate(ListingDestination(it)) },
+                onOpenMap = { navController.navigate(MapDestination()) },
+                onShowOnMap = { navController.navigate(MapDestination(focusId = it)) },
+                modifier = screenModifier,
+            )
+            mapScreen(onOpenListing = { navController.navigate(ListingDestination(it)) }, modifier = screenModifier)
             composable<ClaimsDestination> { ComingSoon(R.string.coming_soon_claims, screenModifier) }
             composable<DigestDestination> { ComingSoon(R.string.coming_soon_digest, screenModifier) }
         }
@@ -120,6 +130,8 @@ private fun titleFor(destination: NavDestination): Int = when {
     destination.hasRoute(NewsDestination::class) -> R.string.title_news
     destination.hasRoute(NoticeDestination::class) -> R.string.title_notice
     destination.hasRoute(TourismDestination::class) -> R.string.tab_tourism
+    destination.hasRoute(ListingDestination::class) -> R.string.title_listing
+    destination.hasRoute(MapDestination::class) -> R.string.title_map
     destination.hasRoute(ClaimsDestination::class) -> R.string.tab_claims
     destination.hasRoute(DigestDestination::class) -> R.string.title_digest
     else -> R.string.app_name

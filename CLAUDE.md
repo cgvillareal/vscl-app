@@ -173,9 +173,9 @@ RECHAZADO → (terminal)
 
 ## Push
 
-Cada fila nueva de `claim_events` dispara un Database Webhook. La Edge Function `notify-claim` (TypeScript/Deno, unas 60 líneas, sin lógica de negocio) busca los tokens del autor y de los seguidores, envía un mensaje de datos por FCM HTTP v1 y borra los tokens inválidos.
+Cada fila nueva de `claim_events` o de `staff_alerts` dispara un Database Webhook. La Edge Function `notify-claim` (TypeScript/Deno, unas 60 líneas, sin lógica de negocio) pide los destinatarios a `push_targets_for_event` / `push_targets_for_alert` (SQL), envía un mensaje de datos por FCM HTTP v1 y borra los tokens inválidos. El texto lo arma la app.
 
-En Android, `FirebaseMessagingService` muestra la notificación con deep link `vscl://reclamos/{id}` y encola `SyncClaimWorker`.
+En Android, `VsclMessagingService` (`core:notifications`) muestra la notificación con deep link `vscl://reclamos/{id}` (Gestión: `vscl-gestion://reclamos/{id}`) y, en la app del vecino, encola `SyncClaimWorker`. Firebase se inicializa sin `google-services`, con datos de `local.properties`. Configuración en `docs/fase-7.md`.
 
 Canales:
 - “Mis reclamos” para el vecino.

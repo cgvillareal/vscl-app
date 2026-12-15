@@ -22,4 +22,21 @@ interface ClaimsRepository {
     suspend fun findNearby(typeId: Int, point: GeoPoint): Result<NearbyClaim?>
 
     suspend fun join(claimId: String, severity: ClaimSeverity?): Result<Unit>
+
+    /** Vuelve a poner en la cola un reclamo que el servidor rechazó (por ejemplo, por el tope diario). */
+    suspend fun retry(id: String)
+
+    /** Borra del teléfono un reclamo que no se llegó a enviar. */
+    suspend fun discard(id: String)
+}
+
+/**
+ * Fotos del formulario: se reducen a 1600 px, se recomprimen en JPEG 80 % (sin EXIF ni ubicación)
+ * y se guardan en el almacenamiento privado de la app hasta que se envía el reclamo.
+ */
+interface PhotoStore {
+    /** [source] es la URI que devuelve el Photo Picker o la cámara. */
+    suspend fun import(source: String): Result<LocalPhoto>
+
+    suspend fun delete(photo: LocalPhoto)
 }

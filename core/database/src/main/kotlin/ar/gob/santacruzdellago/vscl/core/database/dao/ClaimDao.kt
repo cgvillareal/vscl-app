@@ -81,13 +81,17 @@ interface ClaimDao {
     @Query("UPDATE claims SET syncState = 'FAILED', rejection = :rejection WHERE id = :id")
     suspend fun markFailed(id: String, rejection: String)
 
+    @Query("UPDATE claims SET syncState = 'PENDING', rejection = NULL WHERE id = :id")
+    suspend fun markPending(id: String)
+
     @Query("DELETE FROM claims WHERE id = :id")
     suspend fun delete(id: String)
 
     @Upsert
     suspend fun upsertClaims(claims: List<ClaimEntity>)
 
-    @Query("DELETE FROM claims WHERE syncState = 'SENT' AND id NOT IN (:keep)")
+    /** Solo los seguidos pueden desaparecer del servidor; los propios nunca se borran allá. */
+    @Query("DELETE FROM claims WHERE syncState = 'SENT' AND isMine = 0 AND id NOT IN (:keep)")
     suspend fun deleteSentExcept(keep: List<String>)
 
     @Query("DELETE FROM claim_events WHERE claimId IN (:claimIds)")

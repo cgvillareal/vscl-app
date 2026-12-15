@@ -76,6 +76,7 @@ class FakeClaimDao : ClaimDao {
     override suspend fun markFailed(id: String, rejection: String) = update(id) {
         it.copy(syncState = "FAILED", rejection = rejection)
     }
+    override suspend fun markPending(id: String) = update(id) { it.copy(syncState = "PENDING", rejection = null) }
     override suspend fun delete(id: String) {
         claims.value -= id
         photos.value = photos.value.filterNot { it.claimId == id }
@@ -86,7 +87,7 @@ class FakeClaimDao : ClaimDao {
         this.claims.value += claims.associateBy { it.id }
     }
     override suspend fun deleteSentExcept(keep: List<String>) {
-        claims.value.values.filter { it.syncState == "SENT" && it.id !in keep }.forEach { delete(it.id) }
+        claims.value.values.filter { it.syncState == "SENT" && !it.isMine && it.id !in keep }.forEach { delete(it.id) }
     }
     override suspend fun deleteEvents(claimIds: List<String>) {
         events.value = events.value.filterNot { it.claimId in claimIds }

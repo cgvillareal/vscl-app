@@ -40,11 +40,17 @@ class ClaimDaoTest {
     @After
     fun tearDown() = db.close()
 
-    private fun claim(id: String, syncState: String = "PENDING", createdAt: Long = 0, reference: String? = null) =
+    private fun claim(
+        id: String,
+        syncState: String = "PENDING",
+        createdAt: Long = 0,
+        reference: String? = null,
+        isMine: Boolean = true,
+    ) =
         ClaimEntity(
             id = id, code = null, typeId = 2, typeName = "Bache", status = "RECIBIDO", severity = "MEDIA",
             reportedSeverity = "MEDIA", description = "Pozo en la esquina", lat = -31.37, lng = -64.52, address = null,
-            reference = reference, contact = null, areaName = null, createdAt = createdAt, dueAt = null, isMine = true,
+            reference = reference, contact = null, areaName = null, createdAt = createdAt, dueAt = null, isMine = isMine,
             syncState = syncState, rejection = null,
         )
 
@@ -75,6 +81,10 @@ class ClaimDaoTest {
     fun `un rechazo del servidor deja el reclamo fallido con el motivo`() = runTest {
         dao.enqueue(claim("a"), emptyList())
         dao.markFailed("a", "DAILY_LIMIT")
+        assertEquals("FAILED", dao.observeClaim("a").first()!!.syncState)
+        dao.markPending("a")
+        assertEquals(listOf("a"), dao.pending().map { it.id })
+        dao.markFailed("a", "DAILY_LIMIT")
         assertEquals("FAILED" to "DAILY_LIMIT", dao.observeClaim("a").first()!!.let { it.syncState to it.rejection })
         dao.delete("a")
         assertNull(dao.observeClaim("a").first())
@@ -84,13 +94,13 @@ class ClaimDaoTest {
     fun `reemplazar lo enviado no toca la cola y renueva el historial`() = runTest {
         dao.enqueue(claim("cola", createdAt = 3), emptyList())
         dao.replaceSent(
-            listOf(claim("viejo", "SENT", 1), claim("b", "SENT", 2)),
-            listOf(event(1, "viejo"), event(2, "b")),
+            listOf(claim("seguido", "SENT", 1, isMine = false), claim("propio", "SENT", 0), claim("b", "SENT", 2)),
+            listOf(event(1, "seguido"), event(2, "b")),
         )
         dao.replaceSent(listOf(claim("b", "SENT", 2, reference = "frente a la plaza")), listOf(event(3, "b")))
 
-        assertEquals(listOf("cola", "b"), dao.observeClaims().first().map { it.id })
-        assertEquals("frente a la plaza", dao.sent().single().reference)
+        assertEquals(listOf("cola", "b", "propio"), dao.observeClaims().first().map { it.id })
+        assertEquals("frente a la plaza", dao.sent().single { it.id == "b" }.reference)
         assertEquals(listOf(3L), dao.observeEvents("b").first().map { it.id })
     }
 

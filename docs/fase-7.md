@@ -75,13 +75,13 @@ El vecino registra su teléfono recién cuando envía el primer reclamo (antes n
 
 - **Antes y después:** primera foto del vecino y primera foto de cierre, con URLs firmadas de 10 minutos. No se guardan en el teléfono.
 - **Calificación:** de 1 a 5 estrellas con comentario opcional (hasta 500 caracteres). Solo quien hizo el reclamo; la puede cambiar mientras siga resuelto. Cada estrella es un botón de 48 dp que TalkBack lee como “3 de 5 estrellas, Elegida”.
+- **En Gestión:** el detalle muestra “Calificación del vecino” con el puntaje en texto (“4 de 5 estrellas”) y el comentario, o “Sin comentario.”.
 - **Reabrir:** quien hizo el reclamo, hasta 7 días después de resuelto; el botón dice cuántos días quedan. El motivo es opcional y lo ve el área. Al reabrir se borra la calificación.
 
 ## Pendiente de esta fase
 
 - **Correr los tests pgTAP** (`supabase test db`): siguen sin ejecutarse porque esta máquina no tiene Docker. Incluye `06_push_and_rating`.
 - Probar el circuito completo con un proyecto real de Firebase y Supabase (paso “Probar”).
-- Gestión todavía no muestra el comentario de la calificación (está en `claims.rating_comment`).
 - Pasada de accesibilidad con Accessibility Scanner y revisión del tema oscuro en todas las pantallas.
 
 ## Decisiones

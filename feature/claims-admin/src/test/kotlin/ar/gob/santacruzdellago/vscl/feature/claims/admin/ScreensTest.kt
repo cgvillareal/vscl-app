@@ -258,6 +258,30 @@ class ScreensTest {
     }
 
     @Test
+    fun `detalle de un reclamo resuelto muestra la calificación del vecino`() {
+        var claim by androidx.compose.runtime.mutableStateOf(
+            inboxClaim().copy(status = ClaimStatus.RESUELTO, rating = 4, ratingComment = "Rápido y prolijo"),
+        )
+        compose.setContent {
+            VsclTheme(brand = VsclBrand.Gestion) {
+                AdminClaimDetailScreen(
+                    AdminClaimDetailUiState(isLoading = false, claim = claim),
+                    AdminDetailCallbacks(),
+                )
+            }
+        }
+        compose.onNodeWithText("Calificación del vecino").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("4 de 5 estrellas").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("“Rápido y prolijo”").performScrollTo().assertIsDisplayed()
+
+        claim = claim.copy(ratingComment = null)
+        compose.onNodeWithText("Sin comentario.").performScrollTo().assertIsDisplayed()
+
+        claim = claim.copy(rating = null)
+        compose.onNodeWithText("Calificación del vecino").assertDoesNotExist()
+    }
+
+    @Test
     fun `detalle de un reclamo que ya no está`() {
         compose.setContent {
             VsclTheme(brand = VsclBrand.Gestion) {

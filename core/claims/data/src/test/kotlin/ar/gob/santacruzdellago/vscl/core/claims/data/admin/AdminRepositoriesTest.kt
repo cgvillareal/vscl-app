@@ -64,7 +64,8 @@ class AdminRepositoriesTest {
           "status":"ASIGNADO","severity":"ALTA","reported_severity":"ALTA","severity_confirmed":false,
           "description":"Socavón que corta la calle","contact":"3541 610200","latitude":-31.37,"longitude":-64.51,
           "created_at":"2026-12-15T10:00:00+00:00","due_at":"2026-12-22T10:00:00.5+00:00",
-          "mitigation_due_at":"2026-12-16T10:00:00+00:00","followers":3,"followers_max_severity":"MEDIA"}]
+          "mitigation_due_at":"2026-12-16T10:00:00+00:00","followers":3,"followers_max_severity":"MEDIA",
+          "rating":4,"rating_comment":"Rápido"}]
     """.trimIndent()
 
     @Test
@@ -164,6 +165,7 @@ class AdminRepositoriesTest {
             assertEquals(Instant.parse("2026-12-22T10:00:00.5Z"), claim.dueAt)
             assertEquals(ClaimSeverity.MEDIA, claim.followersMaxSeverity)
             assertTrue(claim.mitigationPending)
+            assertEquals(4 to "Rápido", claim.rating to claim.ratingComment)
         }
         val query = supabase.callsTo("GET /rest/v1/staff_claims").single().query
         assertTrue(

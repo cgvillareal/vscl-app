@@ -1,6 +1,6 @@
 begin;
 \ir 00_helpers.psql
-select plan(18);
+select plan(19);
 
 select tests.new_user('vecina@example.org') as vecina, tests.new_user('vecino@example.org') as vecino,
        tests.new_user('agente@example.org') as agente, tests.new_user('supervisor@example.org') as supervisor,
@@ -85,6 +85,13 @@ select results_eq(
   $$values (4::smallint, 'Rápido, pero quedó un desnivel'::text)$$,
   'y la ve en su lista, con el comentario'
 );
+select tests.login(:'supervisor');
+select results_eq(
+  format('select rating, rating_comment from public.staff_claims where id = %L', :'bache'),
+  $$values (4::smallint, 'Rápido, pero quedó un desnivel'::text)$$,
+  'el área ve la calificación y el comentario'
+);
+select tests.login(:'vecina');
 select public.change_claim_status(:'bache', 'REABIERTO', 'Se volvió a hundir');
 select results_eq(
   format('select rating, rating_comment from public.claims where id = %L', :'bache'),

@@ -109,6 +109,24 @@ create or replace view public.citizen_claims as
   left join public.areas a on a.id = c.area_id
   where c.citizen_id = auth.uid() or public.is_claim_follower(c.id);
 
+-- Gestión ve la calificación del vecino con su comentario (columna nueva al final de la vista).
+create or replace view public.staff_claims as
+  select c.id, c.code, c.type_id, t.name as type_name, c.area_id, a.name as area_name, c.status,
+         c.severity, c.reported_severity, c.severity_confirmed, c.description, c.address, c.reference, c.contact,
+         extensions.st_y(c.location::extensions.geometry) as latitude,
+         extensions.st_x(c.location::extensions.geometry) as longitude,
+         c.assignee_id, s.display_name as assignee_name,
+         c.created_at, c.first_response_due_at, c.first_response_at, c.due_at, c.mitigation_due_at, c.mitigated_at,
+         c.paused_at, c.resolved_at, c.rating,
+         (select count(*)::int from public.claim_followers f where f.claim_id = c.id) as followers,
+         (select max(f.reported_severity) from public.claim_followers f where f.claim_id = c.id) as followers_max_severity,
+         c.rating_comment
+  from public.claims c
+  join public.claim_types t on t.id = c.type_id
+  left join public.areas a on a.id = c.area_id
+  left join public.staff s on s.user_id = c.assignee_id
+  where public.staff_can_access(c.area_id);
+
 -- Destinatarios de un evento del reclamo.
 --  * Vecinos (autor y seguidores), app VECINO: todo lo que ven en su historial, menos lo que hicieron
 --    ellos mismos y las notas solo internas.

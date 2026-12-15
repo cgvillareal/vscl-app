@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Login -->
     <string name="feature_claims_admin_login_title">VSCL Gestión</string>
     <string name="feature_claims_admin_login_subtitle">Ingresá con el e-mail que te dio la municipalidad.</string>
@@ -76,6 +76,10 @@
     <string name="feature_claims_admin_from_citizen">Del vecino</string>
     <string name="feature_claims_admin_reference">Referencia: %1$s</string>
     <string name="feature_claims_admin_contact">Contacto: %1$s</string>
+    <string name="feature_claims_admin_rating_title">Calificación del vecino</string>
+    <!-- El total siempre es 5: no hace falta plural. -->
+    <string name="feature_claims_admin_rating_value" tools:ignore="PluralsCandidate">%1$d de %2$d estrellas</string>
+    <string name="feature_claims_admin_rating_no_comment">Sin comentario.</string>
     <string name="feature_claims_admin_call">Llamar</string>
     <string name="feature_claims_admin_directions">Cómo llegar</string>
     <string name="feature_claims_admin_photos">Fotos</string>

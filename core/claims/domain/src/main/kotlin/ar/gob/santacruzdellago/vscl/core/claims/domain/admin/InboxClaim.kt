@@ -34,6 +34,9 @@ data class InboxClaim(
     val resolvedAt: Instant?,
     val followers: Int,
     val followersMaxSeverity: ClaimSeverity?,
+    /** Calificación de quien hizo el reclamo (1 a 5) y su comentario, una vez resuelto. */
+    val rating: Int? = null,
+    val ratingComment: String? = null,
 ) {
     val isOpen: Boolean get() = status.isOpen
 

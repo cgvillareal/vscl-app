@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimEvent
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimSeverity
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimStatus
+import ar.gob.santacruzdellago.vscl.core.claims.domain.Rating
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.ClaimPhoto
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.InboxClaim
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.StaffAction
@@ -159,6 +160,7 @@ fun AdminClaimDetailScreen(
             if (claim.needsSeverityReview) SeverityReview(claim)
             ActionButtons(claim, state.actions, enabled = !state.isBusy, onAction = callbacks.onAction)
             CitizenReport(claim, callbacks)
+            CitizenRating(claim)
             Photos(state.photos)
             History(state.history)
         }
@@ -271,6 +273,23 @@ private fun CitizenReport(claim: InboxClaim, callbacks: AdminDetailCallbacks) {
         }
     }
     claim.contact?.let { Text(stringResource(R.string.feature_claims_admin_contact, it)) }
+}
+
+/** Calificación del vecino: el puntaje va en texto (“4 de 5”), no solo en estrellas. */
+@Composable
+private fun CitizenRating(claim: InboxClaim) {
+    val rating = claim.rating ?: return
+    HorizontalDivider()
+    Text(
+        stringResource(R.string.feature_claims_admin_rating_title),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { heading() },
+    )
+    Text(stringResource(R.string.feature_claims_admin_rating_value, rating, Rating.range.last))
+    Text(
+        claim.ratingComment?.let { "“$it”" } ?: stringResource(R.string.feature_claims_admin_rating_no_comment),
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable

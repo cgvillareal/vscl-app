@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
+import ar.gob.santacruzdellago.vscl.core.testing.compose.AccessibilityChecks
 import ar.gob.santacruzdellago.vscl.feature.home.domain.DayPeriod
 import ar.gob.santacruzdellago.vscl.feature.home.domain.WeatherCondition
 import org.junit.Assert.assertEquals
@@ -17,8 +18,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class HomeScreenTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
     val compose = createComposeRule()
+
+    /** Al final de cada test: áreas táctiles de 48 dp y nombres para TalkBack. */
+    @get:Rule(order = 1)
+    val accessibility = AccessibilityChecks(compose)
 
     @Test
     fun `muestra saludo, clima, feriado, accesos y la seccion de avisos`() {

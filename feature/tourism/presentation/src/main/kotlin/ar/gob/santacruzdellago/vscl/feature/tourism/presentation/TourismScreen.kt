@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -146,7 +147,7 @@ private fun ListingCard(listing: ListingUi, callbacks: TourismCallbacks) {
     Card(
         Modifier
             .fillMaxWidth()
-            .clickable { callbacks.onOpenListing(listing.id) },
+            .clickable(role = Role.Button) { callbacks.onOpenListing(listing.id) },
     ) {
         Row(Modifier.padding(Dimens.SpaceS), horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceM)) {
             VsclAsyncImage(url = listing.imageUrl, contentDescription = null, modifier = Modifier.size(IMAGE_SIZE))

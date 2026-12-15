@@ -82,7 +82,22 @@ El vecino registra su teléfono recién cuando envía el primer reclamo (antes n
 
 - **Correr los tests pgTAP** (`supabase test db`): siguen sin ejecutarse porque esta máquina no tiene Docker. Incluye `06_push_and_rating`.
 - Probar el circuito completo con un proyecto real de Firebase y Supabase (paso “Probar”).
-- Pasada de accesibilidad con Accessibility Scanner y revisión del tema oscuro en todas las pantallas.
+- Pasar Accessibility Scanner y TalkBack en un teléfono real: la pasada de esta fase se hizo sobre el código y los tests JVM (no había dispositivo conectado).
+
+## Accesibilidad y tema oscuro
+
+**Qué se corrigió**
+- **Tema oscuro completo.** Los esquemas solo definían primario y secundario: el resto (contenedores, superficies, contornos) caía en los violetas por defecto de Material 3, visibles en banners, chips y diálogos. Ahora cada app tiene esquema claro y oscuro completos, con neutros levemente azulados.
+- **Severidad en oscuro.** El punto rojo de “Alta” quedaba en 2,86:1 sobre el fondo oscuro (mínimo 3:1). En oscuro los acentos son más claros y los chips, oscuros con texto claro (`LocalSeverityPalette`).
+- **Mapas.** Los tiles de OSM son claros en los dos temas: los pines usan siempre los colores de marca del tema claro (`MapColors`); antes, en oscuro, salían celeste y verde pálidos.
+- **Ventana.** Tema de ventana día/noche en las dos apps: sin destello blanco al abrir en modo oscuro.
+- **TalkBack.** El botón “Nuevo reclamo” se leía solo como “Botón” (el texto del botón extendido no llegaba a la semántica). Las tarjetas de avisos, accesos rápidos y alojamientos se anuncian como botones. Los títulos de la barra superior son encabezados.
+- **Área táctil.** El botón para quitar una foto del formulario mide 48 dp.
+
+**Cómo se controla**
+- `ThemeTest` verifica los contrastes de todos los roles en las dos apps y los dos temas: texto ≥ 4,5:1, contornos y acentos ≥ 3:1, y ningún violeta por defecto.
+- `AccessibilityChecks` (`core:testing`) corre al final de cada test de Compose: todo lo que se toca o se escribe tiene nombre para TalkBack y al menos 48 dp de área táctil. El Accessibility Test Framework de Google no reporta nada bajo Robolectric, por eso el chequeo es propio. Compose ya amplía a 48 dp el área táctil de todo lo que tiene clic; el chequeo de nombres es el que encuentra problemas.
+- El seguimiento del vecino y el detalle de Gestión tienen tests en tema oscuro con la letra al 200 %.
 
 ## Decisiones
 

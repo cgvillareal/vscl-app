@@ -19,6 +19,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -94,7 +96,7 @@ private fun DetailTopBar(isDetail: Boolean, onBack: () -> Unit) {
     // Las pestañas tienen su propio encabezado (área y rol, período); solo el detalle lleva barra.
     if (!isDetail) return
     TopAppBar(
-        title = { Text(stringResource(R.string.title_claim)) },
+        title = { Text(stringResource(R.string.title_claim), Modifier.semantics { heading() }) },
         navigationIcon = {
             IconButton(onClick = onBack) {
                 @Suppress("DEPRECATION") // Icons.AutoMirrored.Filled.ArrowBack no está en material-icons-core

@@ -10,4 +10,7 @@ dependencies {
     api(libs.kotlinx.coroutines.test)
     api(libs.turbine)
     api(libs.mockk)
+    // Chequeos de accesibilidad para los tests de Compose.
+    api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.compose.ui.test.junit4)
 }

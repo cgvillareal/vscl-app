@@ -350,7 +350,10 @@ private fun PhotosAndDescriptionStep(state: ClaimFormUiState, callbacks: ClaimFo
         state.photos.forEachIndexed { index, photo ->
             Box {
                 VsclAsyncImage(url = photo.path, contentDescription = null, modifier = Modifier.size(PHOTO_SIZE))
-                IconButton(onClick = { callbacks.onRemovePhoto(photo) }, modifier = Modifier.align(Alignment.TopEnd)) {
+                IconButton(
+                    onClick = { callbacks.onRemovePhoto(photo) },
+                    modifier = Modifier.align(Alignment.TopEnd).size(Dimens.MinTouchTarget),
+                ) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(

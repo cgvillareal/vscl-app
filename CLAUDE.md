@@ -57,7 +57,7 @@ vscl-app/
 - El ViewModel no conoce Compose ni `Context`.
 - Fakes antes que mocks para repositorios.
 - La severidad nunca se comunica solo con color: siempre con texto (Baja/Media/Alta).
-- Accesibilidad: áreas táctiles de 48 dp, texto escalable, contraste AA.
+- Accesibilidad: áreas táctiles de 48 dp, texto escalable, contraste AA. Los tests de Compose llevan la regla `AccessibilityChecks` (`core:testing`); los colores nuevos van en el tema con su par claro/oscuro y `ThemeTest` controla el contraste. Lo que se dibuja sobre el mapa usa `MapColors`.
 
 ## Datos del sitio santacruzdellago.gob.ar
 

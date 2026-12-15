@@ -9,4 +9,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.coil.network.ktor3)
     implementation(libs.ktor.client.okhttp)
+
+    testImplementation(projects.core.testing)
+    testImplementation(libs.androidx.compose.material.icons.core)
 }

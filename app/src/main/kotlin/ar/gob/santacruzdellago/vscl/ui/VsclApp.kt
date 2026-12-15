@@ -20,6 +20,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -133,7 +135,7 @@ private fun VsclTopBar(destination: NavDestination?, isTopLevel: Boolean, onBack
     // Inicio no lleva barra: el saludo hace de título (boceto 1).
     if (destination == null || destination.hasRoute(HomeDestination::class)) return
     TopAppBar(
-        title = { Text(stringResource(titleFor(destination))) },
+        title = { Text(stringResource(titleFor(destination)), Modifier.semantics { heading() }) },
         navigationIcon = {
             if (!isTopLevel) {
                 IconButton(onClick = onBack) {

@@ -25,3 +25,7 @@ enable_signup = true
 [auth.email]
 enable_signup = true
 enable_confirmations = false
+
+# La llama el Database Webhook con la clave service_role en Authorization (ver docs/fase-7.md).
+[functions.notify-claim]
+verify_jwt = true

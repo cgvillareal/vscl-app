@@ -3,6 +3,7 @@ package ar.gob.santacruzdellago.vscl.feature.claims.admin.navigation
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.dashboard.DashboardRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.detail.AdminClaimDetailRoute
@@ -24,11 +25,17 @@ data object DashboardDestination
 data class AdminClaimDestination(val id: String)
 
 /** Pestañas Bandeja, Mapa y Tablero, y el detalle de un reclamo. */
-fun NavGraphBuilder.claimsAdminScreens(onOpenClaim: (String) -> Unit, modifier: Modifier = Modifier) {
+fun NavGraphBuilder.claimsAdminScreens(
+    onOpenClaim: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    detailDeepLinkBase: String? = null,
+) {
     composable<InboxDestination> { InboxRoute(onOpenClaim, modifier) }
     composable<ClaimsMapDestination> { ClaimsMapRoute(onOpenClaim, modifier) }
     composable<DashboardDestination> { DashboardRoute(modifier) }
-    composable<AdminClaimDestination> { entry ->
+    composable<AdminClaimDestination>(
+        deepLinks = listOfNotNull(detailDeepLinkBase?.let { navDeepLink<AdminClaimDestination>(basePath = it) }),
+    ) { entry ->
         AdminClaimDetailRoute(entry.toRoute<AdminClaimDestination>().id, modifier)
     }
 }

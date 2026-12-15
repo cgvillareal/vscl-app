@@ -29,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ar.gob.santacruzdellago.vscl.core.designsystem.component.LoadingState
+import ar.gob.santacruzdellago.vscl.core.notifications.PushApp
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.login.LoginRoute
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.navigation.AdminClaimDestination
 import ar.gob.santacruzdellago.vscl.feature.claims.admin.navigation.ClaimsMapDestination
@@ -58,6 +59,7 @@ fun GestionApp(viewModel: SessionViewModel = koinViewModel()) {
 
 @Composable
 private fun SignedInApp(navController: NavHostController = rememberNavController()) {
+    NewIntentDeepLinks(navController)
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
     val isDetail = destination?.hasRoute(AdminClaimDestination::class) == true
@@ -80,6 +82,7 @@ private fun SignedInApp(navController: NavHostController = rememberNavController
             claimsAdminScreens(
                 onOpenClaim = { navController.navigate(AdminClaimDestination(it)) },
                 modifier = Modifier.padding(padding),
+                detailDeepLinkBase = PushApp.GESTION.claimDeepLinkBase,
             )
         }
     }

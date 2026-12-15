@@ -9,7 +9,11 @@ enum class PushApp(val deepLinkScheme: String, val defaultChannel: PushChannel) 
     val channels: List<PushChannel>
         get() = listOf(defaultChannel, PushChannel.URGENTES)
 
-    fun claimDeepLink(claimId: String): String = "$deepLinkScheme://reclamos/$claimId"
+    /** Base del deep link al detalle de un reclamo; la navegación le agrega `/{id}`. */
+    val claimDeepLinkBase: String
+        get() = "$deepLinkScheme://reclamos"
+
+    fun claimDeepLink(claimId: String): String = "$claimDeepLinkBase/$claimId"
 }
 
 enum class PushChannel(val id: String) {

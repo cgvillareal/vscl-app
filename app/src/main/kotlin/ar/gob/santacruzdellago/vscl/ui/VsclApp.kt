@@ -32,6 +32,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ar.gob.santacruzdellago.vscl.R
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.Dimens
+import ar.gob.santacruzdellago.vscl.core.notifications.PushApp
 import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimDetailDestination
 import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimFormDestination
 import ar.gob.santacruzdellago.vscl.feature.claims.navigation.ClaimsDestination
@@ -52,6 +53,7 @@ import ar.gob.santacruzdellago.vscl.feature.services.presentation.navigation.ser
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.ListingDestination
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.TourismDestination
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.tourismScreens
+import ar.gob.santacruzdellago.vscl.navigation.NewIntentDeepLinks
 import ar.gob.santacruzdellago.vscl.navigation.TopLevelDestination
 
 /**
@@ -60,6 +62,7 @@ import ar.gob.santacruzdellago.vscl.navigation.TopLevelDestination
  */
 @Composable
 fun VsclApp(navController: NavHostController = rememberNavController()) {
+    NewIntentDeepLinks(navController)
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
     val topLevel = TopLevelDestination.entries.firstOrNull { destination.isOn(it) }
@@ -117,6 +120,7 @@ fun VsclApp(navController: NavHostController = rememberNavController()) {
                 },
                 onCloseDetail = navController::navigateUp,
                 modifier = screenModifier,
+                detailDeepLinkBase = PushApp.VECINO.claimDeepLinkBase,
             )
             digestScreen(modifier = screenModifier)
         }

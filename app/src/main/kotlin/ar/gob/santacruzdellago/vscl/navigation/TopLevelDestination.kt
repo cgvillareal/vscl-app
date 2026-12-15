@@ -9,18 +9,16 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.ui.graphics.vector.ImageVector
 import ar.gob.santacruzdellago.vscl.R
+import ar.gob.santacruzdellago.vscl.feature.digest.presentation.navigation.DigestDestination
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.navigation.HomeDestination
 import ar.gob.santacruzdellago.vscl.feature.services.presentation.navigation.ServicesDestination
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.TourismDestination
 import kotlin.reflect.KClass
 import kotlinx.serialization.Serializable
 
-/** Reclamos (Fase 5) y Digesto (Fase 4) todavía no existen: muestran “Próximamente”. */
+/** Reclamos (Fase 5) todavía no existe: muestra “Próximamente”. */
 @Serializable
 data object ClaimsDestination
-
-@Serializable
-data object DigestDestination
 
 /** Pestañas de la barra inferior del boceto: Inicio, Turismo, Reclamos, Digesto, Más. */
 enum class TopLevelDestination(

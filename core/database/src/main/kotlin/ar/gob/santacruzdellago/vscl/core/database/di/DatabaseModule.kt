@@ -15,4 +15,5 @@ val databaseModule = module {
     single { get<VsclDatabase>().weatherDao() }
     single { get<VsclDatabase>().holidayDao() }
     single { get<VsclDatabase>().listingDao() }
+    single { get<VsclDatabase>().ordinanceDao() }
 }

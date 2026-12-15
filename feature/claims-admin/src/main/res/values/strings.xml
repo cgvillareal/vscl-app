@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Login -->
+    <string name="feature_claims_admin_login_title">VSCL Gestión</string>
+    <string name="feature_claims_admin_login_subtitle">Ingresá con el e-mail que te dio la municipalidad.</string>
+    <string name="feature_claims_admin_login_email">E-mail</string>
+    <string name="feature_claims_admin_login_password">Contraseña</string>
+    <string name="feature_claims_admin_login_show_password">Mostrar contraseña</string>
+    <string name="feature_claims_admin_login_submit">Ingresar</string>
+    <string name="feature_claims_admin_login_invalid">E-mail o contraseña incorrectos.</string>
+    <string name="feature_claims_admin_login_not_staff">Esta cuenta no tiene acceso a Gestión. Pedí el alta al administrador.</string>
+    <string name="feature_claims_admin_login_network">No se pudo conectar. Revisá la conexión y probá de nuevo.</string>
+    <string name="feature_claims_admin_login_not_configured">Falta configurar el proyecto de Supabase (supabase.url y supabase.anonKey).</string>
+
+    <!-- Roles -->
+    <string name="feature_claims_admin_role_agente">Agente</string>
+    <string name="feature_claims_admin_role_supervisor">Supervisor</string>
+    <string name="feature_claims_admin_role_mesa">Mesa de entradas</string>
+    <string name="feature_claims_admin_role_admin">Administrador</string>
+    <string name="feature_claims_admin_all_areas">Todas las áreas</string>
+    <string name="feature_claims_admin_profile">%1$s · %2$s</string>
+    <string name="feature_claims_admin_sign_out">Cerrar sesión</string>
+    <string name="feature_claims_admin_refresh">Actualizar</string>
+
+    <!-- Bandeja -->
+    <plurals name="feature_claims_admin_summary_open">
+        <item quantity="one">%1$d abierto</item>
+        <item quantity="other">%1$d abiertos</item>
+    </plurals>
+    <string name="feature_claims_admin_summary_high">Alta %1$d</string>
+    <string name="feature_claims_admin_summary_overdue">Vencidos %1$d</string>
+    <string name="feature_claims_admin_filter_overdue">Vencidos</string>
+    <string name="feature_claims_admin_filter_unassigned">Sin tomar</string>
+    <string name="feature_claims_admin_filter_unconfirmed">Sin confirmar</string>
+    <string name="feature_claims_admin_filter_closed">Ver cerrados</string>
+    <string name="feature_claims_admin_filter_clear">Quitar filtros</string>
+    <string name="feature_claims_admin_inbox_empty">No hay reclamos</string>
+    <string name="feature_claims_admin_inbox_empty_hint">Cuando un vecino haga un reclamo de tu área, aparece acá.</string>
+    <string name="feature_claims_admin_inbox_empty_filtered">Ningún reclamo coincide con los filtros.</string>
+    <string name="feature_claims_admin_unconfirmed">Sin confirmar</string>
+    <plurals name="feature_claims_admin_followers">
+        <item quantity="one">+%1$d vecino</item>
+        <item quantity="other">+%1$d vecinos</item>
+    </plurals>
+    <string name="feature_claims_admin_assignee">Lo tiene %1$s</string>
+    <string name="feature_claims_admin_claim_title">%1$s · %2$s</string>
+
+    <!-- Urgencia (texto, nunca solo color) -->
+    <string name="feature_claims_admin_urgency_mitigate_overdue">Zona sin asegurar: venció la medida</string>
+    <string name="feature_claims_admin_urgency_mitigate">Asegurar zona en %1$s</string>
+    <string name="feature_claims_admin_urgency_respond_overdue">Sin respuesta: venció hace %1$s</string>
+    <string name="feature_claims_admin_urgency_respond">Responder en %1$s</string>
+    <string name="feature_claims_admin_urgency_overdue">Vencido hace %1$s</string>
+    <string name="feature_claims_admin_urgency_due">Vence en %1$s</string>
+    <string name="feature_claims_admin_urgency_paused">En espera: plazo detenido</string>
+    <string name="feature_claims_admin_urgency_none">Sin plazo</string>
+    <string name="feature_claims_admin_minutes">%1$d min</string>
+    <string name="feature_claims_admin_hours">%1$d h</string>
+    <string name="feature_claims_admin_days">%1$d d</string>
+
+    <!-- Estados -->
+    <string name="feature_claims_admin_status_recibido">Recibido</string>
+    <string name="feature_claims_admin_status_asignado">Asignado</string>
+    <string name="feature_claims_admin_status_en_curso">En curso</string>
+    <string name="feature_claims_admin_status_en_espera">En espera</string>
+    <string name="feature_claims_admin_status_derivado">Derivado</string>
+    <string name="feature_claims_admin_status_resuelto">Resuelto</string>
+    <string name="feature_claims_admin_status_rechazado">Rechazado</string>
+    <string name="feature_claims_admin_status_reabierto">Reabierto</string>
+
+    <!-- Detalle -->
+    <string name="feature_claims_admin_back">Volver</string>
+    <string name="feature_claims_admin_not_found">El reclamo ya no está en tu bandeja.</string>
+    <string name="feature_claims_admin_reported_severity">Severidad reportada: %1$s</string>
+    <string name="feature_claims_admin_review_severity">Confirmá o ajustá la severidad.</string>
+    <string name="feature_claims_admin_followers_higher">Un vecino que se sumó marcó severidad %1$s.</string>
+    <string name="feature_claims_admin_from_citizen">Del vecino</string>
+    <string name="feature_claims_admin_reference">Referencia: %1$s</string>
+    <string name="feature_claims_admin_contact">Contacto: %1$s</string>
+    <string name="feature_claims_admin_call">Llamar</string>
+    <string name="feature_claims_admin_directions">Cómo llegar</string>
+    <string name="feature_claims_admin_photos">Fotos</string>
+    <string name="feature_claims_admin_photo_vecino">Foto del vecino</string>
+    <string name="feature_claims_admin_photo_mitigacion">Zona asegurada</string>
+    <string name="feature_claims_admin_photo_cierre">Foto de cierre</string>
+    <string name="feature_claims_admin_history">Historial</string>
+    <string name="feature_claims_admin_history_empty">Sin movimientos todavía.</string>
+    <string name="feature_claims_admin_event_status">%1$s</string>
+    <string name="feature_claims_admin_event_status_area">%1$s · %2$s</string>
+    <string name="feature_claims_admin_event_severity">Severidad: %1$s → %2$s</string>
+    <string name="feature_claims_admin_event_mitigated">Zona asegurada</string>
+    <string name="feature_claims_admin_event_note">Nota</string>
+    <string name="feature_claims_admin_event_actor">%1$s · %2$s</string>
+    <string name="feature_claims_admin_internal_note">Interna: %1$s</string>
+    <string name="feature_claims_admin_actions">Acciones</string>
+    <string name="feature_claims_admin_done">Listo.</string>
+
+    <!-- Acciones -->
+    <string name="feature_claims_admin_action_confirm">Confirmar %1$s</string>
+    <string name="feature_claims_admin_action_adjust">Ajustar severidad</string>
+    <string name="feature_claims_admin_action_accept">Asignar a un área</string>
+    <string name="feature_claims_admin_action_take">Tomar</string>
+    <string name="feature_claims_admin_action_resume">Retomar</string>
+    <string name="feature_claims_admin_action_pause">Pausar</string>
+    <string name="feature_claims_admin_action_derive">Derivar</string>
+    <string name="feature_claims_admin_action_reject">Rechazar</string>
+    <string name="feature_claims_admin_action_resolve">Resolver</string>
+    <string name="feature_claims_admin_action_reopen">Reabrir</string>
+    <string name="feature_claims_admin_action_assign">Asignar a un agente</string>
+    <string name="feature_claims_admin_action_mitigate">Zona asegurada</string>
+    <string name="feature_claims_admin_action_note">Agregar nota</string>
+
+    <string name="feature_claims_admin_dialog_cancel">Cancelar</string>
+    <string name="feature_claims_admin_dialog_confirm">Confirmar</string>
+    <string name="feature_claims_admin_reason">Motivo (lo ve el vecino)</string>
+    <string name="feature_claims_admin_reason_optional">Nota para el vecino (opcional)</string>
+    <string name="feature_claims_admin_resolve_note">Qué se hizo (lo ve el vecino)</string>
+    <string name="feature_claims_admin_note">Nota</string>
+    <string name="feature_claims_admin_note_internal">Solo para el personal (el vecino no la ve)</string>
+    <string name="feature_claims_admin_choose_area">Área</string>
+    <string name="feature_claims_admin_choose_agent">Agente</string>
+    <string name="feature_claims_admin_no_agents">No hay agentes activos en el área.</string>
+    <string name="feature_claims_admin_choose_severity">Severidad nueva</string>
+    <string name="feature_claims_admin_take_photo">Sacar foto</string>
+    <string name="feature_claims_admin_retake_photo">Sacar otra foto</string>
+    <string name="feature_claims_admin_photo_ready">Foto lista</string>
+    <string name="feature_claims_admin_photo_required">La foto es obligatoria.</string>
+    <string name="feature_claims_admin_photo_optional">Foto del después (opcional, para el antes y después)</string>
+    <string name="feature_claims_admin_photo_error">No se pudo usar la foto. Probá de nuevo.</string>
+    <string name="feature_claims_admin_loading_list">Cargando…</string>
+
+    <!-- Errores de las acciones -->
+    <string name="feature_claims_admin_error_forbidden">Tu rol no permite esta acción.</string>
+    <string name="feature_claims_admin_error_transition">El reclamo cambió de estado. Actualizá y probá de nuevo.</string>
+    <string name="feature_claims_admin_error_reason">Escribí el motivo.</string>
+    <string name="feature_claims_admin_error_reopen">Pasaron más de 7 días desde que se resolvió.</string>
+    <string name="feature_claims_admin_error_photo">Falta la foto o no se pudo subir.</string>
+    <string name="feature_claims_admin_error_mitigated">La zona ya estaba marcada como asegurada.</string>
+    <string name="feature_claims_admin_error_assignee">Esa persona no es del área del reclamo.</string>
+    <string name="feature_claims_admin_error_severity">Ese tipo de reclamo no admite esa severidad.</string>
+    <string name="feature_claims_admin_error_not_found">El reclamo ya no está disponible.</string>
+    <string name="feature_claims_admin_error_unknown">No se pudo completar la acción.</string>
+
+    <!-- Mapa -->
+    <plurals name="feature_claims_admin_map_description">
+        <item quantity="one">Mapa con %1$d reclamo abierto</item>
+        <item quantity="other">Mapa con %1$d reclamos abiertos</item>
+    </plurals>
+    <string name="feature_claims_admin_map_marker">%1$s · %2$s · severidad %3$s</string>
+    <string name="feature_claims_admin_map_attribution">© colaboradores de OpenStreetMap</string>
+
+    <!-- Tablero -->
+    <string name="feature_claims_admin_dashboard_previous">Mes anterior</string>
+    <string name="feature_claims_admin_dashboard_next">Mes siguiente</string>
+    <string name="feature_claims_admin_dashboard_scope_all">%1$s · Todas las áreas</string>
+    <string name="feature_claims_admin_dashboard_scope_area">%1$s · %2$s</string>
+    <string name="feature_claims_admin_dashboard_open">Abiertos</string>
+    <string name="feature_claims_admin_dashboard_overdue">Vencidos</string>
+    <string name="feature_claims_admin_dashboard_on_time">En plazo</string>
+    <string name="feature_claims_admin_dashboard_rating">Calificación</string>
+    <string name="feature_claims_admin_dashboard_resolution">Días promedio de resolución</string>
+    <string name="feature_claims_admin_dashboard_first_response">Horas promedio hasta la primera respuesta</string>
+    <string name="feature_claims_admin_dashboard_high">Severidad alta</string>
+    <string name="feature_claims_admin_dashboard_mitigated">Zona asegurada en ≤ 24 h</string>
+    <string name="feature_claims_admin_dashboard_reclassified">Altas reclasificadas</string>
+    <string name="feature_claims_admin_dashboard_no_data">Sin datos</string>
+    <string name="feature_claims_admin_dashboard_percent">%1$s %%</string>
+    <string name="feature_claims_admin_dashboard_rating_value">%1$s ★</string>
+    <string name="feature_claims_admin_dashboard_empty">No hay áreas para mostrar.</string>
+    <string name="feature_claims_admin_dashboard_area_row">%1$s: %2$s</string>
+</resources>

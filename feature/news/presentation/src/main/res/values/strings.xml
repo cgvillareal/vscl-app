@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_news_title">Avisos municipales</string>
+    <string name="feature_news_latest_title">Avisos municipales</string>
+    <string name="feature_news_see_all">Ver todos</string>
+    <string name="feature_news_empty">Por ahora no hay avisos.</string>
+    <string name="feature_news_not_found">Este aviso ya no está publicado.</string>
+    <string name="feature_news_pdf">PDF adjunto</string>
+    <string name="feature_news_open_pdf">Abrir PDF: %1$s</string>
+</resources>

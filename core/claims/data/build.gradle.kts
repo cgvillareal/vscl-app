@@ -3,8 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Dominio y datos de reclamos, compartidos por la app del vecino y por Gestión.
+// Datos de reclamos: Supabase (Auth anónimo, PostgREST, Storage), Room y WorkManager.
 dependencies {
+    api(projects.core.claims.domain)
     implementation(projects.core.common)
     implementation(projects.core.network)
     implementation(projects.core.database)

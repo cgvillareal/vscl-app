@@ -30,7 +30,7 @@ dependencies {
     implementation(projects.feature.map.presentation)
     implementation(projects.feature.map.data)
     implementation(projects.feature.claims)
-    implementation(projects.core.claims)
+    implementation(projects.core.claims.data)
     implementation(projects.core.notifications)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

@@ -17,7 +17,7 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.core.database)
     implementation(projects.feature.claimsAdmin)
-    implementation(projects.core.claims)
+    implementation(projects.core.claims.data)
     implementation(projects.core.notifications)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

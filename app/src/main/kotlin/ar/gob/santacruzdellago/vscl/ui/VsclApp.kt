@@ -32,6 +32,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ar.gob.santacruzdellago.vscl.R
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.Dimens
+import ar.gob.santacruzdellago.vscl.feature.digest.presentation.navigation.DigestDestination
+import ar.gob.santacruzdellago.vscl.feature.digest.presentation.navigation.digestScreen
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.QuickAccess
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.navigation.HomeDestination
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.navigation.homeScreen
@@ -47,7 +49,6 @@ import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.List
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.TourismDestination
 import ar.gob.santacruzdellago.vscl.feature.tourism.presentation.navigation.tourismScreens
 import ar.gob.santacruzdellago.vscl.navigation.ClaimsDestination
-import ar.gob.santacruzdellago.vscl.navigation.DigestDestination
 import ar.gob.santacruzdellago.vscl.navigation.TopLevelDestination
 
 /**
@@ -102,7 +103,7 @@ fun VsclApp(navController: NavHostController = rememberNavController()) {
             )
             mapScreen(onOpenListing = { navController.navigate(ListingDestination(it)) }, modifier = screenModifier)
             composable<ClaimsDestination> { ComingSoon(R.string.coming_soon_claims, screenModifier) }
-            composable<DigestDestination> { ComingSoon(R.string.coming_soon_digest, screenModifier) }
+            digestScreen(modifier = screenModifier)
         }
     }
 }

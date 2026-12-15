@@ -6,6 +6,8 @@ import ar.gob.santacruzdellago.vscl.core.common.di.commonModule
 import ar.gob.santacruzdellago.vscl.core.database.di.databaseModule
 import ar.gob.santacruzdellago.vscl.core.designsystem.image.VsclImageLoader
 import ar.gob.santacruzdellago.vscl.core.network.di.networkModule
+import ar.gob.santacruzdellago.vscl.feature.digest.data.di.digestDataModule
+import ar.gob.santacruzdellago.vscl.feature.digest.presentation.di.digestPresentationModule
 import ar.gob.santacruzdellago.vscl.feature.home.data.di.homeDataModule
 import ar.gob.santacruzdellago.vscl.feature.home.presentation.di.homePresentationModule
 import ar.gob.santacruzdellago.vscl.feature.map.data.di.mapDataModule
@@ -42,6 +44,8 @@ class VsclApplication :
                 tourismPresentationModule,
                 mapDataModule,
                 mapPresentationModule,
+                digestDataModule,
+                digestPresentationModule,
             )
         }
     }

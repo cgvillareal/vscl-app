@@ -45,8 +45,11 @@ class VsclAppTest {
         compose.onNodeWithText("Accesos rápidos").assertIsDisplayed()
 
         compose.onAllNodesWithText("Digesto")[0].performClick()
-        compose.onNodeWithText("Próximamente").assertIsDisplayed()
         compose.onNodeWithText("Digesto municipal").assertIsDisplayed()
+        compose.onNodeWithText("Buscar: poda", substring = true).assertIsDisplayed()
+
+        compose.onAllNodesWithText("Reclamos")[0].performClick()
+        compose.onNodeWithText("Próximamente").assertIsDisplayed()
 
         compose.onAllNodesWithText("Turismo")[0].performClick()
         compose.onNodeWithText("Buscar alojamiento o comida").assertIsDisplayed()

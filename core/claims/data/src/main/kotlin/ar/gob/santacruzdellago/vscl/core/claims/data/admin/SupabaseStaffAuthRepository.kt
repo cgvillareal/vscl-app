@@ -1,5 +1,7 @@
 package ar.gob.santacruzdellago.vscl.core.claims.data.admin
 
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.DeviceTokens
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.PushTokenScheduler
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseApi
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseAuth
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseException
@@ -27,6 +29,8 @@ class SupabaseStaffAuthRepository(
     private val auth: SupabaseAuth,
     private val api: SupabaseApi,
     private val store: StaffProfileStore,
+    private val deviceTokens: DeviceTokens? = null,
+    private val pushTokens: PushTokenScheduler? = null,
 ) : StaffAuthRepository {
 
     /** null = todavía no se leyó el estado guardado. */
@@ -47,6 +51,7 @@ class SupabaseStaffAuthRepository(
             auth.signOut()
             Result.failure(StaffSignInException(StaffSignInException.Reason.NOT_STAFF))
         } else {
+            pushTokens?.schedule()
             Result.success(profile.toDomain().also { publish(profile) })
         }
     } catch (e: CancellationException) {
@@ -63,6 +68,8 @@ class SupabaseStaffAuthRepository(
     }
 
     override suspend fun signOut() {
+        // Que el teléfono deje de recibir avisos del área; sin conexión, se cierra la sesión igual.
+        runCatchingSupabase { deviceTokens?.unregister() }
         auth.signOut()
         store.save(null)
         state.value = Loaded(null)

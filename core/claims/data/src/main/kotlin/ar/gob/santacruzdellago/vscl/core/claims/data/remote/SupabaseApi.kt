@@ -39,6 +39,14 @@ class SupabaseApi(private val client: HttpClient, private val config: SupabaseCo
         return json.decodeFromString(deserializer, text)
     }
 
+    /** RPC que no devuelve nada (`returns void`): PostgREST responde 204 sin cuerpo. */
+    suspend fun rpcUnit(function: String, body: JsonObject) {
+        send(HttpMethod.Post, "rest/v1/rpc/$function") {
+            contentType(ContentType.Application.Json)
+            setBody(body.toString())
+        }
+    }
+
     /** `select` de PostgREST: [query] lleva los filtros (`claim_id=in.(…)`, `order=…`). */
     suspend fun <T> select(table: String, query: Map<String, String>, deserializer: KSerializer<List<T>>): List<T> {
         val text = send(HttpMethod.Get, "rest/v1/$table") {

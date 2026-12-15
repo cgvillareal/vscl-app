@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import ar.gob.santacruzdellago.vscl.core.claims.data.ClaimSyncScheduler
 import ar.gob.santacruzdellago.vscl.core.claims.data.ClaimUploader
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.PushTokenScheduler
 import java.util.concurrent.TimeUnit
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -21,9 +22,12 @@ class SubmitClaimsWorker(context: Context, params: WorkerParameters) :
     KoinComponent {
 
     private val uploader: ClaimUploader by inject()
+    private val pushTokens: PushTokenScheduler by inject()
 
     override suspend fun doWork(): Result = when (uploader.uploadPending()) {
-        ClaimUploader.Outcome.DONE -> Result.success()
+        // Con el primer reclamo enviado ya hay sesión: recién ahí se registra el teléfono para los avisos.
+        ClaimUploader.Outcome.DONE -> Result.success().also { pushTokens.schedule() }
+
         ClaimUploader.Outcome.RETRY -> Result.retry()
     }
 }

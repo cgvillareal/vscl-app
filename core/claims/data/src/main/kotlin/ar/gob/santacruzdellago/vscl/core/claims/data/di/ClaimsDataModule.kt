@@ -13,6 +13,12 @@ import ar.gob.santacruzdellago.vscl.core.claims.data.admin.SupabaseClaimActionsR
 import ar.gob.santacruzdellago.vscl.core.claims.data.admin.SupabaseGestionDirectory
 import ar.gob.santacruzdellago.vscl.core.claims.data.admin.SupabaseStaffAuthRepository
 import ar.gob.santacruzdellago.vscl.core.claims.data.photo.AndroidPhotoStore
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.DeviceTokens
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.GestionPushListener
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.PushTokenScheduler
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.SupabaseDeviceTokens
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.VecinoPushListener
+import ar.gob.santacruzdellago.vscl.core.claims.data.push.WorkManagerPushTokenScheduler
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.DataStoreSessionStore
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SessionStore
 import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseApi
@@ -26,18 +32,24 @@ import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.ClaimActionsReposit
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.DashboardRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.StaffAuthRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.StaffDirectoryRepository
+import ar.gob.santacruzdellago.vscl.core.notifications.PushListener
 import java.util.UUID
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
-/** Cliente de Supabase. Requiere un `SupabaseConfig`, que aporta cada app desde su BuildConfig. */
+/**
+ * Cliente de Supabase. Requiere un `SupabaseConfig`, que aporta cada app desde su BuildConfig, y el
+ * `notificationsModule` de la app (para el token de FCM).
+ */
 private fun supabaseModule(anonymousSessions: Boolean) = module {
     single<SessionStore> { DataStoreSessionStore(get()) }
     single { SupabaseAuth(get(), get(), get(), get(), anonymous = anonymousSessions) }
     singleOf(::SupabaseApi)
     single<LocalFiles> { FileSystemLocalFiles }
     single<PhotoStore> { AndroidPhotoStore(androidContext(), get()) }
+    single<DeviceTokens> { SupabaseDeviceTokens(get(), get(), get(), get()) }
+    single<PushTokenScheduler> { WorkManagerPushTokenScheduler(androidContext()) }
 }
 
 /** App del vecino: sesión anónima, cola offline y envío con WorkManager. */
@@ -47,13 +59,15 @@ val claimsDataModule = module {
     single<ClaimSyncScheduler> { WorkManagerClaimSyncScheduler(androidContext()) }
     single<ClaimsRepository> { OfflineFirstClaimsRepository(get(), get(), get(), get(), get(), get()) }
     single<ClaimTypesRepository> { SupabaseClaimTypesRepository(get(), get(), get()) }
+    single<PushListener> { VecinoPushListener(androidContext(), get()) }
 }
 
 /** VSCL Gestión: sesión con e-mail del personal, bandeja, acciones y tablero. */
 val claimsAdminDataModule = module {
     includes(supabaseModule(anonymousSessions = false))
     single<StaffProfileStore> { DataStoreStaffProfileStore(get()) }
-    single { SupabaseStaffAuthRepository(get(), get(), get()) }
+    single { SupabaseStaffAuthRepository(get(), get(), get(), get(), get()) }
+    single<PushListener> { GestionPushListener(get()) }
     single<StaffAuthRepository> { get<SupabaseStaffAuthRepository>() }
     single { SupabaseAdminClaimsRepository(get(), get()) }
     single<AdminClaimsRepository> { get<SupabaseAdminClaimsRepository>() }

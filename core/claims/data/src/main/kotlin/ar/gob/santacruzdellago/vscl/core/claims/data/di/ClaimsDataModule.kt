@@ -37,6 +37,16 @@ private fun supabaseModule(anonymousSessions: Boolean) = module {
     single { SupabaseAuth(get(), get(), get(), get(), anonymous = anonymousSessions) }
     singleOf(::SupabaseApi)
     single<LocalFiles> { FileSystemLocalFiles }
+    single<PhotoStore> { AndroidPhotoStore(androidContext(), get()) }
+}
+
+/** App del vecino: sesión anónima, cola offline y envío con WorkManager. */
+val claimsDataModule = module {
+    includes(supabaseModule(anonymousSessions = true))
+    singleOf(::ClaimUploader)
+    single<ClaimSyncScheduler> { WorkManagerClaimSyncScheduler(androidContext()) }
+    single<ClaimsRepository> { OfflineFirstClaimsRepository(get(), get(), get(), get(), get(), get()) }
+    single<ClaimTypesRepository> { SupabaseClaimTypesRepository(get(), get(), get()) }
 }
 
 /** VSCL Gestión: sesión con e-mail del personal, bandeja, acciones y tablero. */
@@ -53,14 +63,4 @@ val claimsAdminDataModule = module {
     single { SupabaseGestionDirectory(get()) }
     single<StaffDirectoryRepository> { get<SupabaseGestionDirectory>() }
     single<DashboardRepository> { get<SupabaseGestionDirectory>() }
-}
-
-/** App del vecino: sesión anónima, cola offline y envío con WorkManager. */
-val claimsDataModule = module {
-    includes(supabaseModule(anonymousSessions = true))
-    singleOf(::ClaimUploader)
-    single<ClaimSyncScheduler> { WorkManagerClaimSyncScheduler(androidContext()) }
-    single<ClaimsRepository> { OfflineFirstClaimsRepository(get(), get(), get(), get(), get(), get()) }
-    single<ClaimTypesRepository> { SupabaseClaimTypesRepository(get(), get(), get()) }
-    single<PhotoStore> { AndroidPhotoStore(androidContext(), get()) }
 }

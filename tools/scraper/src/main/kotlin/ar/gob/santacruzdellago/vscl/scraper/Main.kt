@@ -1,5 +1,7 @@
 package ar.gob.santacruzdellago.vscl.scraper
 
+import ar.gob.santacruzdellago.vscl.scraper.geo.HttpRedirectSource
+import ar.gob.santacruzdellago.vscl.scraper.geo.MapsLocator
 import ar.gob.santacruzdellago.vscl.scraper.model.Meta
 import ar.gob.santacruzdellago.vscl.scraper.publish.DropGuard
 import ar.gob.santacruzdellago.vscl.scraper.source.JsoupPageSource
@@ -9,6 +11,7 @@ import kotlin.system.exitProcess
 import kotlinx.serialization.json.Json
 
 private const val BASE_URL = "https://santacruzdellago.gob.ar/"
+private const val MAPS_PAUSE_MS = 500L
 private const val USER_AGENT = "VSCL-Scraper/0.1 (+https://github.com/cgvillareal/vscl-app)"
 
 private val json = Json {
@@ -30,7 +33,8 @@ fun main(args: Array<String>) {
 
     val source = JsoupPageSource(USER_AGENT)
     val locator = PageLocator(BASE_URL, source) { term -> source.fetchText(PageLocator.searchUrl(BASE_URL, term)) }
-    val result = Scraper(locator).run()
+    val maps = MapsLocator(HttpRedirectSource(USER_AGENT)) { Thread.sleep(MAPS_PAUSE_MS) }
+    val result = Scraper(locator, maps::locate).run()
 
     result.unparsedOrdinances.forEach { println("Aviso: ordenanza sin formato reconocible: $it") }
     val problems = DropGuard.check(previous, result.meta.counts)

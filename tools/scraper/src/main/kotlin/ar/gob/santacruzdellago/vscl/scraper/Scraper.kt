@@ -24,7 +24,11 @@ data class ScrapeResult(
     val unparsedOrdinances: List<String>,
 )
 
-class Scraper(private val locator: PageLocator, private val now: () -> Instant = Instant::now) {
+class Scraper(
+    private val locator: PageLocator,
+    private val locateListing: (Listing) -> Listing = { it },
+    private val now: () -> Instant = Instant::now,
+) {
 
     fun run(): ScrapeResult {
         val accommodationsPage = locator.locate("donde-alojarse-2026/", "alojarse")
@@ -35,7 +39,7 @@ class Scraper(private val locator: PageLocator, private val now: () -> Instant =
         val listings = Cleaners.flagSharedSocialLinks(
             Cleaners.uniqueIds(ListingParser.parse(accommodationsPage, ListingType.ACCOMMODATION)) +
                 Cleaners.uniqueIds(ListingParser.parse(gastronomyPage, ListingType.GASTRONOMY)),
-        )
+        ).map(locateListing)
         val (rows, unparsed) = OrdinanceParser.parse(digestPage)
         val ordinances = Cleaners.ordinances(rows)
 

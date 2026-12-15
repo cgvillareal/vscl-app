@@ -12,9 +12,11 @@ import org.junit.jupiter.api.Test
 class ScraperTest {
 
     private val source = PageSource { url -> Fixtures.page(url.removePrefix(Fixtures.BASE_URL).trim('/')) }
-    private val scraper = Scraper(PageLocator(Fixtures.BASE_URL, source) { "[]" }) {
-        Instant.parse("2026-12-15T02:30:00Z") // 23:30 del 14/12 en Córdoba
-    }
+    private val scraper = Scraper(
+        locator = PageLocator(Fixtures.BASE_URL, source) { "[]" },
+        locateListing = { if (it.license == "564") it.copy(lat = -31.3684542, lng = -64.5157734) else it },
+        now = { Instant.parse("2026-12-15T02:30:00Z") }, // 23:30 del 14/12 en Córdoba
+    )
 
     @Test
     fun `corrida completa sobre el html guardado`() {
@@ -34,7 +36,9 @@ class ScraperTest {
         val encoded = json.encodeToString(scraper.run().accommodations)
         val decoded = json.decodeFromString<Dataset<Listing>>(encoded)
 
-        assertEquals("aloj-564", decoded.items.single { it.license == "564" }.id)
+        val rosas = decoded.items.single { it.license == "564" }
+        assertEquals("aloj-564", rosas.id)
+        assertEquals(-31.3684542, rosas.lat)
         assertEquals(true, encoded.contains("\"facebook\":null"))
     }
 }

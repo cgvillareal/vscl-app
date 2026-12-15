@@ -91,6 +91,30 @@ class OrdinanceDaoTest {
         assertEquals(1, dao.search("tasas*", null).first().size)
     }
 
+    /** Criterio de la Fase 4: búsqueda en menos de 200 ms sobre todo el digesto (hoy 483; se prueba con 2000). */
+    @Test
+    fun `busca en menos de 200 ms sobre un digesto grande`() = runTest {
+        val words =
+            listOf("poda", "taxis", "ruidos", "tasas", "convenio", "autorizacion", "venta", "obra", "red", "agua")
+        dao.replaceAll(
+            (1..2000).map { n ->
+                ord(
+                    n,
+                    2012 + n % 15,
+                    "ORDENANZA ${words[n % words.size].uppercase()} ${words[(n * 7) % words.size].uppercase()} $n",
+                )
+            },
+        )
+        dao.search("\"tax*\"", null).first() // calienta el índice
+
+        val start = System.nanoTime()
+        val found = dao.search("\"tax*\" \"obr*\"", 2018).first() // ej.: ORD 51 (“TAXIS OBRA”, 2018)
+        val elapsedMs = (System.nanoTime() - start) / 1_000_000
+
+        assertTrue(found.isNotEmpty())
+        assertTrue("tardó $elapsedMs ms", elapsedMs < 200)
+    }
+
     @Test
     fun `migra de la version 3 a la 4`() {
         migrations.createDatabase("migracion4.db", 3).close()

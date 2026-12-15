@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,14 +27,15 @@ internal fun rememberAfterNotificationPermission(): (next: () -> Unit) -> Unit {
         pending.value = null
     }
     return { next ->
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || context.canPostNotifications()) {
-            next()
-        } else {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !context.canPostNotifications()) {
             pending.value = next
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            next()
         }
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private fun Context.canPostNotifications(): Boolean =
     ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED

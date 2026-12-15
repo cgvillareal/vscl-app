@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Lista -->
     <string name="feature_claims_new">Nuevo reclamo</string>
     <string name="feature_claims_mine">Mis reclamos</string>
@@ -126,7 +126,8 @@
     <string name="feature_claims_photo_of">Foto: %1$s</string>
     <string name="feature_claims_no_photo">Sin foto</string>
     <string name="feature_claims_rating_title">¿Cómo te atendimos?</string>
-    <string name="feature_claims_rating_value">%1$d de %2$d estrellas</string>
+    <!-- El total siempre es 5: no hace falta plural. -->
+    <string name="feature_claims_rating_value" tools:ignore="PluralsCandidate">%1$d de %2$d estrellas</string>
     <string name="feature_claims_rating_selected">Elegida</string>
     <string name="feature_claims_rating_not_selected">No elegida</string>
     <string name="feature_claims_rating_comment">Comentario (opcional)</string>

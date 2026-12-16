@@ -367,10 +367,18 @@ private fun PhotosAndDescriptionStep(state: ClaimFormUiState, callbacks: ClaimFo
     }
     if (state.photoBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceS)) {
-        OutlinedButton(onClick = callbacks.onPickFromGallery, enabled = state.canAddPhoto) {
+        OutlinedButton(
+            onClick = callbacks.onPickFromGallery,
+            enabled = state.canAddPhoto,
+            modifier = Modifier.heightIn(min = Dimens.MinTouchTarget),
+        ) {
             Text(stringResource(R.string.feature_claims_gallery))
         }
-        OutlinedButton(onClick = callbacks.onTakePhoto, enabled = state.canAddPhoto) {
+        OutlinedButton(
+            onClick = callbacks.onTakePhoto,
+            enabled = state.canAddPhoto,
+            modifier = Modifier.heightIn(min = Dimens.MinTouchTarget),
+        ) {
             Text(stringResource(R.string.feature_claims_camera))
         }
     }

@@ -91,7 +91,13 @@ fun VsclApp(navController: NavHostController = rememberNavController()) {
                 onQuickAccess = { access ->
                     when (access) {
                         QuickAccess.RECLAMOS -> navController.navigateToTab(ClaimsDestination)
-                        else -> navController.navigate(ServicesDestination(focusId = access.serviceId))
+
+                        // Pasa a la pestaña Más (no se apila sobre Inicio). Sin restoreState: si no, la pila
+                        // guardada de Más pisaría el servicio pedido.
+                        else -> navController.navigate(ServicesDestination(focusId = access.serviceId)) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                        }
                     }
                 },
                 noticesSection = {
@@ -167,9 +173,20 @@ private fun titleFor(destination: NavDestination): Int = when {
 private fun NavDestination?.isOn(tab: TopLevelDestination): Boolean =
     this?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
 
-/** Cambio de pestaña sin apilar: conserva el estado de cada una (patrón de Navigation Compose). */
-private fun NavHostController.navigateToTab(route: Any) = navigate(route) {
-    popUpTo(graph.findStartDestination().id) { saveState = true }
-    launchSingleTop = true
-    restoreState = true
+/**
+ * Cambio de pestaña sin apilar: conserva el estado de cada una (patrón de Navigation Compose).
+ *
+ * Inicio es la raíz del grafo: lo que se abrió encima (avisos) queda en su pila. Guardarla y
+ * restaurarla al volver dejaba la pestaña “trabada” en esa pantalla, así que Inicio vuelve a la raíz.
+ */
+private fun NavHostController.navigateToTab(route: Any) {
+    if (route == HomeDestination) {
+        popBackStack<HomeDestination>(inclusive = false)
+        return
+    }
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }

@@ -1,11 +1,13 @@
 package ar.gob.santacruzdellago.vscl.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
 import ar.gob.santacruzdellago.vscl.core.testing.compose.AccessibilityChecks
@@ -13,11 +15,13 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.loadKoinModules
+import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
 /**
@@ -42,6 +46,10 @@ class VsclAppTest {
             },
         )
     }
+
+    /** Robolectric crea la Application en cada test: Koin se detiene para que pueda volver a arrancar. */
+    @After
+    fun stop() = stopKoin()
 
     @Test
     fun `navega por las pestanas, turismo y el mapa`() {
@@ -73,6 +81,25 @@ class VsclAppTest {
 
         compose.onNodeWithText("Más").performClick()
         compose.onNodeWithText("Servicios y contacto").assertIsDisplayed()
+    }
+
+    @Test
+    fun `un acceso rapido abre Mas y la pestana Inicio vuelve al inicio`() {
+        compose.setContent { VsclTheme { VsclApp() } }
+
+        compose.onNodeWithText("Guardia Urbana", substring = true).performClick()
+        compose.onNodeWithText("Servicios y contacto").assertIsDisplayed()
+        compose.onNodeWithText("Más").assertIsSelected()
+
+        compose.onNodeWithText("Inicio").performClick()
+        compose.onNodeWithText("Accesos rápidos").assertIsDisplayed()
+
+        // Una pantalla abierta desde Inicio (todos los avisos) tampoco deja trabada la pestaña.
+        compose.onNodeWithText("Ver todos").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Volver").assertIsDisplayed() // la lista de avisos, con barra
+        compose.onNodeWithText("Inicio").performClick()
+        compose.onNodeWithContentDescription("Volver").assertDoesNotExist() // Inicio no lleva barra
+        compose.onNodeWithText("Accesos rápidos").assertExists() // con el scroll donde estaba
     }
 
     private companion object {

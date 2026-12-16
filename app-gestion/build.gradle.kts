@@ -25,6 +25,8 @@ android {
         buildConfigField("String", "FIREBASE_SENDER_ID", "\"${localProperty("firebase.senderId")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${localProperty("firebase.apiKey")}\"")
         buildConfigField("String", "FIREBASE_APP_ID", "\"${localProperty("firebase.appId.gestion")}\"")
+        // Tests de UI en dispositivo: reemplaza internet (ver GestionTestRunner).
+        testInstrumentationRunner = "ar.gob.santacruzdellago.vscl.gestion.GestionTestRunner"
     }
     buildFeatures {
         buildConfig = true
@@ -46,6 +48,12 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+
+    androidTestImplementation(projects.core.testing)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.kotlinx.serialization.json)
 
     testImplementation(projects.core.testing)
     testImplementation(libs.koin.test)

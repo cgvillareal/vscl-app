@@ -106,4 +106,12 @@ class FakeClaimDao : ClaimDao {
     private fun update(id: String, transform: (ClaimEntity) -> ClaimEntity) {
         claims.value[id]?.let { claims.value += id to transform(it) }
     }
+
+    override suspend fun allPhotos(): List<ClaimPhotoEntity> = photos.value
+
+    override suspend fun deleteAllClaims() {
+        claims.value = emptyMap()
+        photos.value = emptyList()
+        events.value = emptyList()
+    }
 }

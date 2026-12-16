@@ -15,4 +15,5 @@
     <string name="title_digest">Digesto municipal</string>
     <string name="title_claim_form">Nuevo reclamo</string>
     <string name="title_claim_detail">Seguimiento</string>
+    <string name="title_my_data">Tus datos</string>
 </resources>

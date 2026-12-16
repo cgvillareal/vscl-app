@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
 import ar.gob.santacruzdellago.vscl.core.testing.compose.AccessibilityChecks
@@ -68,5 +69,21 @@ class ServicesScreenTest {
         compose.setContent { VsclTheme { ServicesScreen(state, "guardia-urbana", ServiceActions(), {}) } }
         compose.onNodeWithText("Guardia Urbana").assertIsDisplayed()
         compose.onNodeWithText("Teléfono a confirmar con la municipalidad").assertIsDisplayed()
+    }
+
+    @Test
+    fun `al final ofrece tus datos y privacidad cuando la app lo conecta`() {
+        var opened = 0
+        compose.setContent {
+            VsclTheme { ServicesScreen(state, null, ServiceActions(), {}, onOpenMyData = { opened++ }) }
+        }
+        compose.onNodeWithText("Tus datos y cómo borrarlos").performScrollTo().performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `sin la conexion de la app no aparece`() {
+        compose.setContent { VsclTheme { ServicesScreen(state, null, ServiceActions(), {}) } }
+        compose.onNodeWithText("Tus datos y cómo borrarlos").assertDoesNotExist()
     }
 }

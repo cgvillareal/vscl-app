@@ -28,6 +28,7 @@ App Android para vecinos de Villa Santa Cruz del Lago (Córdoba, Argentina) y un
 vscl-app/
 ├── app/                  # app del vecino: MainActivity, NavHost, startKoin
 ├── app-gestion/          # app VSCL Gestión (personal municipal)
+├── baselineprofile/      # Baseline Profile y benchmark de arranque (corre en un dispositivo)
 ├── build-logic/          # convention plugins: android.library, feature, compose
 ├── core/
 │   ├── designsystem/     # tema M3 (azul lago primario, verde sierras secundario), componentes
@@ -168,6 +169,7 @@ RECHAZADO → (terminal)
 - Vistas de métricas: `v_area_performance` (mes en curso) sobre la función `area_performance(desde, hasta)`.
 - Gestión lee `staff_claims` y `staff_claim_events` (con contacto y notas internas, filtradas por área); las alertas de plazos quedan en `staff_alerts`. Alta del personal en `docs/fase-6.md`.
 - Auth: vecino con login anónimo (opcionalmente vinculado a un e-mail); personal con e-mail.
+- Derecho de supresión: `delete_my_data` borra la cuenta del vecino, su contacto y comentarios; el reclamo queda con un `citizen_id` al azar. Política en `docs/site/privacidad.html` (se publica en Pages).
 - La app lee `supabase.url` y `supabase.anonKey` (clave pública) de `local.properties`; nunca se versionan. Guía en `docs/fase-5.md`.
 - Tests SQL con pgTAP en la base local de Supabase.
 
@@ -218,7 +220,7 @@ La app del vecino usa azul lago; Gestión usa pizarra (`#24394A`).
 | 7 · Push y pulido | FCM, notify-claim, canales, deep links, calificación, accesibilidad | 2 sem |
 | 8 · Calidad y publicación | UI tests, R8, Baseline Profiles, privacidad, Play Store | 2 sem |
 
-Cada fase cierra con build verde en CI y un APK interno.
+Cada fase cierra con build verde en CI y un APK interno. Publicación (firma, Baseline Profile, Play): `docs/fase-8.md`.
 
 ## Pendiente de validar con la municipalidad
 
@@ -229,7 +231,7 @@ Cada fase cierra con build verde en CI y un APK interno.
 
 ## Cómo trabajar en este repo
 
-- Antes de cerrar una tarea: `./gradlew ktlintCheck detekt testDebugUnitTest`.
+- Antes de cerrar una tarea: `./gradlew ktlintCheck detekt testDebugUnitTest`. Si cambia un flujo crítico, también `connectedDebugAndroidTest` en un emulador (`docs/fase-8.md`).
 - Una rama y un PR por tarea, con commits chicos.
 - No agregar dependencias pagas ni APIs con clave facturable.
 - Ante una duda de alcance, revisar el PDF en `docs/` antes de inventar.

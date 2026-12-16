@@ -87,6 +87,14 @@ interface ClaimDao {
     @Query("DELETE FROM claims WHERE id = :id")
     suspend fun delete(id: String)
 
+    /** Fotos de todos los reclamos (también las que esperan en la cola), para borrar los archivos. */
+    @Query("SELECT * FROM claim_photos")
+    suspend fun allPhotos(): List<ClaimPhotoEntity>
+
+    /** Borra todos los reclamos del teléfono; fotos e historial caen en cascada. */
+    @Query("DELETE FROM claims")
+    suspend fun deleteAllClaims()
+
     @Upsert
     suspend fun upsertClaims(claims: List<ClaimEntity>)
 

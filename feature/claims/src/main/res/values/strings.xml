@@ -142,4 +142,17 @@
     <string name="feature_claims_reopen_reason">¿Qué sigue sin resolverse? (opcional)</string>
     <string name="feature_claims_reopen_confirm">Reabrir</string>
     <string name="feature_claims_cancel">Cancelar</string>
+
+    <!-- Tus datos (Ley 25.326) -->
+    <string name="feature_claims_privacy_stored_title">Qué guardamos</string>
+    <string name="feature_claims_privacy_stored_body">Tus reclamos: tipo, severidad, descripción, fotos, ubicación, referencia y el contacto si lo dejaste. Una cuenta anónima, sin nombre ni e-mail, para que solo vos veas tus reclamos. Y, si aceptaste los avisos, el identificador del teléfono para enviártelos.</string>
+    <string name="feature_claims_privacy_delete_title">Si borrás tus datos</string>
+    <string name="feature_claims_privacy_delete_body">Borramos la cuenta, el contacto y los comentarios de tus reclamos, los reclamos que seguías y todo lo guardado en este teléfono, incluidos los reclamos que todavía no se enviaron. Dejás de recibir avisos.\n\nLos reclamos ya enviados siguen en la municipalidad como registro, sin nada que los vincule a vos: si estaban abiertos, el área los sigue atendiendo, pero ya no vas a ver cómo avanzan.</string>
+    <string name="feature_claims_privacy_policy">Política de privacidad</string>
+    <string name="feature_claims_privacy_delete">Borrar mis datos</string>
+    <string name="feature_claims_privacy_confirm_title">¿Borrar tus datos?</string>
+    <string name="feature_claims_privacy_confirm_body">No se puede deshacer. Vas a dejar de ver tus reclamos y de recibir avisos.</string>
+    <string name="feature_claims_privacy_confirm">Borrar</string>
+    <string name="feature_claims_privacy_deleted">Listo: borramos tus datos de la app y del servidor.</string>
+    <string name="feature_claims_privacy_done">Volver</string>
 </resources>

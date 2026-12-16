@@ -150,6 +150,11 @@ internal class PinMoveFilter(private val onMoved: (Double, Double) -> Unit) : Ma
         abs(point.latitude - latitude) < EPSILON && abs(point.longitude - longitude) < EPSILON
 
     private companion object {
-        const val EPSILON = 1e-6
+        /**
+         * ~3 m. Al redimensionarse el mapa (aparece un texto, se va el teclado) osmdroid recalcula el centro con
+         * redondeo de píxel (~1 m a zoom 17): con una tolerancia menor, el centro que puso la app volvía como
+         * “ajustada a mano” y se perdía la precisión del GPS.
+         */
+        const val EPSILON = 3e-5
     }
 }

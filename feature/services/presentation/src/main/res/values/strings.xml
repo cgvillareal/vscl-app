@@ -9,4 +9,6 @@
     <string name="feature_services_open">Abrir</string>
     <string name="feature_services_directions">Cómo llegar</string>
     <string name="feature_services_pending">Teléfono a confirmar con la municipalidad</string>
+    <string name="feature_services_privacy_section">Privacidad</string>
+    <string name="feature_services_privacy_my_data">Tus datos y cómo borrarlos</string>
 </resources>

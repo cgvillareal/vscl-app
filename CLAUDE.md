@@ -231,7 +231,7 @@ Cada fase cierra con build verde en CI y un APK interno. Publicación (firma, Ba
 
 ## Cómo trabajar en este repo
 
-- Antes de cerrar una tarea: `./gradlew ktlintCheck detekt testDebugUnitTest`.
+- Antes de cerrar una tarea: `./gradlew ktlintCheck detekt testDebugUnitTest`. Si cambia un flujo crítico, también `connectedDebugAndroidTest` en un emulador (`docs/fase-8.md`).
 - Una rama y un PR por tarea, con commits chicos.
 - No agregar dependencias pagas ni APIs con clave facturable.
 - Ante una duda de alcance, revisar el PDF en `docs/` antes de inventar.

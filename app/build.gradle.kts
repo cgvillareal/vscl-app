@@ -30,6 +30,8 @@ android {
         buildConfigField("String", "FIREBASE_APP_ID", "\"${localProperty("firebase.appId.vecino")}\"")
         // Vacío: los datos salen de GitHub Pages. Solo los builds de benchmark aceptan otra URL.
         buildConfigField("String", "DATA_BASE_URL", "\"\"")
+        // Tests de UI en dispositivo: reemplaza internet y el GPS (ver VsclTestRunner).
+        testInstrumentationRunner = "ar.gob.santacruzdellago.vscl.VsclTestRunner"
     }
     buildFeatures {
         buildConfig = true
@@ -84,6 +86,14 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+
+    androidTestImplementation(projects.core.testing)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.kotlinx.serialization.json)
+    androidTestImplementation(libs.androidx.work.runtime.ktx)
+    androidTestImplementation(libs.androidx.room.runtime)
 
     testImplementation(projects.core.testing)
     testImplementation(libs.koin.test)

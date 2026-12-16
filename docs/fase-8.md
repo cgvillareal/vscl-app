@@ -39,6 +39,41 @@ diferencia es chica; medirlo en un teléfono de gama baja con
 `./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest` (en emulador agregar
 `-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR`).
 
+## Tests de UI en dispositivo
+
+Flujos críticos sobre la app real (pantallas, ViewModels, repositorios, Room y WorkManager). Solo se simula lo
+que sale del teléfono:
+- **Internet:** `FakeBackend` (`core:testing`) reemplaza el `HttpClientEngine` de Koin y responde como Supabase y
+  GitHub Pages. Guarda estado (lo que se envía aparece después en el seguimiento) y registra cada llamada.
+- **GPS:** un proveedor fijo en la plaza central.
+- **Permisos:** se dan de antemano (`GrantPermissionRule`), sin diálogos del sistema.
+
+Lo carga un runner propio (`VsclTestRunner`, `GestionTestRunner`) justo después de `startKoin`. Cada test empieza
+sin reclamos, sin sesión y sin trabajos pendientes. También corre el chequeo de accesibilidad, y si un test falla
+queda una captura en `build/outputs/connected_android_test_additional_output/`.
+
+| Test | Flujo |
+|---|---|
+| `ClaimFlowsTest.reclamoCompletoSeEnviaYSeSigue` | 3 pasos → cola → WorkManager lo envía → seguimiento con código y área → la lista |
+| `ClaimFlowsTest.sinConexionQuedaEnLaColaHastaQueVuelva` | Sin red: queda “Pendiente de envío” |
+| `ClaimFlowsTest.rechazadoPorElTopeDiarioSePuedeDescartar` | `DAILY_LIMIT` del servidor → reintentar o descartar |
+| `ClaimFlowsTest.severidadAltaAvisaDeEmergenciaYPideFoto` | Aviso de 911/Bomberos y foto obligatoria |
+| `ClaimFlowsTest.ruidosNoOfreceSeveridadAlta` | Severidades permitidas por tipo |
+| `ResolvedAndPrivacyFlowsTest.calificaUnReclamoResuelto` | 4 estrellas con comentario → `rate_claim` |
+| `ResolvedAndPrivacyFlowsTest.borraSusDatosYLaListaQuedaVacia` | Más → Tus datos → borrar → `delete_my_data` |
+| `GestionFlowsTest.loginConContrasenaIncorrecta` | Mensaje de credenciales inválidas |
+| `GestionFlowsTest.bandejaPorSeveridadConfirmarYTomar` | Alta antes que Media → confirmar Alta → Tomar → En curso |
+
+```bash
+./gradlew :app:connectedDebugAndroidTest :app-gestion:connectedDebugAndroidTest
+```
+
+En CI corren en el job `ui-tests` (emulador API 35). Las reglas de rol, transiciones y RLS no se prueban acá: son
+de los tests pgTAP y del dominio.
+
+Encontraron un error real: al centrar el mapa en el GPS, el redondeo de osmdroid al redimensionarse el mapa se
+tomaba como “ubicación ajustada a mano”, y se perdía la precisión del GPS. Ya está corregido en `PinMoveFilter`.
+
 ## Firma
 
 Play App Signing: Google guarda la clave de la app y nosotros firmamos con una **clave de subida**. Crearla una
@@ -87,7 +122,7 @@ los tests). Para Play: `./gradlew :app:bundleRelease :app-gestion:bundleRelease`
 - Completar la política (responsable, contacto, región de Supabase, plazo de conservación) y validar el criterio de
   borrado.
 - Configurar Supabase y Firebase en un build firmado y probar reclamos y avisos con R8.
-- Tests de UI de flujos críticos en dispositivo (formulario de 3 pasos con cola offline, seguimiento, Gestión).
+- Ver correr el job `ui-tests` en GitHub Actions (localmente pasan en API 37; CI usa API 35).
 - Capturas y gráfico de funciones de Play.
 - Correr los tests pgTAP (incluido `07_delete_my_data`) con `supabase start && supabase test db`.
 - Medir el arranque en un teléfono real.

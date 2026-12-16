@@ -23,7 +23,7 @@ enable_anonymous_sign_ins = true
 enable_signup = true
 
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = false
 
 # La llama el Database Webhook con la clave service_role en Authorization (ver docs/fase-7.md).

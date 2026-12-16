@@ -16,10 +16,15 @@ fun interface PageSource {
 
 /** Descarga con Jsoup y User-Agent propio. */
 class JsoupPageSource(private val userAgent: String) : PageSource {
-    override fun fetch(url: String): Document = Jsoup.connect(url)
-        .userAgent(userAgent)
-        .timeout(TIMEOUT_MS)
-        .get()
+    override fun fetch(url: String): Document {
+        val response = Jsoup.connect(url)
+            .userAgent(userAgent)
+            .timeout(TIMEOUT_MS)
+            .execute()
+        // El hosting redirige todo a su página de “cuenta suspendida” con 200: sin esto, salen listas vacías.
+        check(SUSPENDED_PAGE !in response.url().path) { "El sitio está suspendido por el hosting ($url)" }
+        return response.parse()
+    }
 
     fun fetchText(url: String): String = Jsoup.connect(url)
         .userAgent(userAgent)
@@ -30,6 +35,20 @@ class JsoupPageSource(private val userAgent: String) : PageSource {
 
     private companion object {
         const val TIMEOUT_MS = 30_000
+        const val SUSPENDED_PAGE = "suspendedpage"
+    }
+}
+
+/**
+ * Copia guardada del sitio (las de `src/test/resources/fixtures`): sirve para publicar datos reales cuando
+ * el sitio no responde. Cada ruta es un archivo `<slug>.html`; el inicio es `home.html`.
+ */
+class SnapshotPageSource(private val dir: java.io.File, private val baseUrl: String) : PageSource {
+    override fun fetch(url: String): Document {
+        val slug = url.removePrefix(baseUrl).trim('/').ifEmpty { "home" }
+        val file = java.io.File(dir, "$slug.html")
+        check(file.exists()) { "La copia no tiene ${file.name}" }
+        return Jsoup.parse(file, Charsets.UTF_8.name(), url)
     }
 }
 

@@ -7,6 +7,14 @@ on:
   schedule:
     - cron: "17 9 * * *" # todos los días 06:17 (Córdoba)
   workflow_dispatch:
+    inputs:
+      fuente:
+        description: "De dónde salen los datos"
+        type: choice
+        default: sitio
+        options:
+          - sitio # santacruzdellago.gob.ar
+          - copia # HTML guardado el 2026-12-14 (tools/scraper/src/test/resources/fixtures), si el sitio no responde
 
 concurrency:
   group: pages
@@ -46,7 +54,8 @@ jobs:
           ./gradlew :tools:scraper:run --args="
           --out $GITHUB_WORKSPACE/build/site
           --previous-meta $RUNNER_TEMP/previous-meta.json
-          --services $GITHUB_WORKSPACE/tools/scraper/data/services.json"
+          --services $GITHUB_WORKSPACE/tools/scraper/data/services.json
+          ${{ inputs.fuente == 'copia' && '--snapshot $GITHUB_WORKSPACE/tools/scraper/src/test/resources/fixtures' || '' }}"
 
       # Páginas estáticas junto con el JSON: la política de privacidad (enlace de la app y de Play).
       - name: Copiar páginas estáticas

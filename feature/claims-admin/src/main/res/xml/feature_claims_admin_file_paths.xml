@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fotos de la cámara: archivos temporales en la caché, que AndroidPhotoStore reduce y limpia de EXIF. -->
+<paths>
+    <cache-path name="staff_camera" path="staff-camera/" />
+</paths>

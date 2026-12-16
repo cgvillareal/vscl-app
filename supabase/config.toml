@@ -1,0 +1,31 @@
+# Configuración de la base local (`supabase start`). Lo que no figura acá usa los valores por defecto del CLI.
+# El proyecto real se vincula con `supabase link --project-ref <ref>`; sus claves nunca van al repo.
+project_id = "vscl-app"
+
+[api]
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[storage]
+file_size_limit = "5MiB"
+
+[auth]
+site_url = "vscl://auth"
+# El vecino entra sin datos: un id estable para sus reclamos y el push (Fase 7 permite vincular un e-mail).
+enable_anonymous_sign_ins = true
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+# La llama el Database Webhook con la clave service_role en Authorization (ver docs/fase-7.md).
+[functions.notify-claim]
+verify_jwt = true

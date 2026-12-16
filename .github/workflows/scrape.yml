@@ -1,0 +1,72 @@
+name: Datos del sitio (scraper)
+
+# Baja santacruzdellago.gob.ar, normaliza y publica el JSON que consume la app en GitHub Pages.
+# Requiere Settings → Pages → Source: "GitHub Actions".
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todos los días 06:17 (Córdoba)
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://cgvillareal.github.io/vscl-app
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Tests del scraper
+        run: ./gradlew :tools:scraper:test
+
+      # Lo publicado hoy sirve de referencia para el control de caída (> 30 % no se publica).
+      - name: Bajar el meta.json publicado
+        run: curl -fsSL "$SITE_URL/meta.json" -o "$RUNNER_TEMP/previous-meta.json" || echo "Sin publicación previa"
+
+      - name: Scrapear y normalizar
+        run: >
+          ./gradlew :tools:scraper:run --args="
+          --out $GITHUB_WORKSPACE/build/site
+          --previous-meta $RUNNER_TEMP/previous-meta.json
+          --services $GITHUB_WORKSPACE/tools/scraper/data/services.json"
+
+      # Páginas estáticas junto con el JSON: la política de privacidad (enlace de la app y de Play).
+      - name: Copiar páginas estáticas
+        run: cp docs/site/*.html build/site/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    needs: scrape
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

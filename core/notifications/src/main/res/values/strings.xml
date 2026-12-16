@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_my_claims">Mis reclamos</string>
+    <string name="channel_my_claims_description">Cambios en tus reclamos y en los que seguís</string>
+    <string name="channel_gestion">Gestión</string>
+    <string name="channel_gestion_description">Reclamos nuevos y plazos vencidos de tu área</string>
+    <string name="channel_urgent">Urgentes</string>
+    <string name="channel_urgent_description">Reclamos de severidad alta</string>
+
+    <string name="push_severity_low">Baja</string>
+    <string name="push_severity_medium">Media</string>
+    <string name="push_severity_high">Alta</string>
+    <string name="push_severity_unknown">sin indicar</string>
+
+    <string name="push_claim_title">%1$s · %2$s</string>
+    <string name="push_status_assigned">Tu reclamo ya tiene un área asignada.</string>
+    <string name="push_status_in_progress">Están trabajando en tu reclamo.</string>
+    <string name="push_status_on_hold">Tu reclamo quedó en espera. Tocá para ver el motivo.</string>
+    <string name="push_status_forwarded">Tu reclamo pasó a otra área. Tocá para ver el motivo.</string>
+    <string name="push_status_resolved">¡Reclamo resuelto! Contanos cómo te fue.</string>
+    <string name="push_status_rejected">Tu reclamo fue rechazado. Tocá para ver el motivo.</string>
+    <string name="push_status_reopened">El reclamo se reabrió.</string>
+    <string name="push_status_updated">Hay novedades en tu reclamo.</string>
+    <string name="push_severity_changed_low">La municipalidad cambió la severidad a Baja. Tocá para ver el motivo.</string>
+    <string name="push_severity_changed_medium">La municipalidad cambió la severidad a Media. Tocá para ver el motivo.</string>
+    <string name="push_severity_changed_high">La municipalidad cambió la severidad a Alta.</string>
+    <string name="push_mitigated">Zona asegurada: ya se tomó una medida inmediata.</string>
+    <string name="push_note">El área dejó un comentario en tu reclamo.</string>
+
+    <string name="push_new_claim_title">Reclamo nuevo · %1$s</string>
+    <string name="push_new_claim_body">%1$s · Severidad %2$s. Tocá para verlo.</string>
+    <string name="push_alert_overdue_title">Vencido · %1$s</string>
+    <string name="push_alert_overdue_body">%1$s: venció el plazo de resolución.</string>
+    <string name="push_alert_escalated_title">Escalado · %1$s</string>
+    <string name="push_alert_escalated_body">%1$s: lleva 48 h vencido.</string>
+    <string name="push_alert_high_unanswered_title">Alta sin respuesta · %1$s</string>
+    <string name="push_alert_high_unanswered_body">%1$s: pasaron 2 h sin primera respuesta.</string>
+</resources>

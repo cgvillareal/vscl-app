@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder propio: cielo, dos cordones de sierras y el lago San Roque. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="100dp"
+    android:viewportWidth="320"
+    android:viewportHeight="200">
+    <path android:fillColor="#E3F1FA" android:pathData="M0,0h320v200h-320z" />
+    <path android:fillColor="#F6D98B" android:pathData="M250,48m-16,0a16,16 0,1 1,32 0a16,16 0,1 1,-32 0" />
+    <path android:fillColor="#9DBF8A"
+        android:pathData="M0,130 L52,82 L92,112 L150,62 L206,108 L248,78 L320,124 L320,150 L0,150Z" />
+    <path android:fillColor="#4E7A3A"
+        android:pathData="M0,150 L40,118 L86,138 L132,104 L190,140 L236,116 L320,146 L320,160 L0,160Z" />
+    <path android:fillColor="#1F6F9F" android:pathData="M0,160h320v40h-320z" />
+    <path android:fillColor="#8CCBF2" android:strokeAlpha="0.6"
+        android:pathData="M40,174h60v3h-60zM150,184h80v3h-80zM250,172h40v3h-40z" />
+</vector>

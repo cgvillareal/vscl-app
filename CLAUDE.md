@@ -28,6 +28,7 @@ App Android para vecinos de Villa Santa Cruz del Lago (Córdoba, Argentina) y un
 vscl-app/
 ├── app/                  # app del vecino: MainActivity, NavHost, startKoin
 ├── app-gestion/          # app VSCL Gestión (personal municipal)
+├── baselineprofile/      # Baseline Profile y benchmark de arranque (corre en un dispositivo)
 ├── build-logic/          # convention plugins: android.library, feature, compose
 ├── core/
 │   ├── designsystem/     # tema M3 (azul lago primario, verde sierras secundario), componentes
@@ -35,7 +36,7 @@ vscl-app/
 │   ├── database/         # Room: DAOs, entidades, FTS digesto, cola de reclamos
 │   ├── datastore/
 │   ├── location/         # FusedLocation + Georef / Nominatim
-│   ├── claims/           # dominio y datos de reclamos compartidos por las dos apps
+│   ├── claims/           # domain (Kotlin puro) y data (Supabase, cola offline): compartidos por las dos apps
 │   ├── notifications/    # FCM, canales, deep links, registro de tokens
 │   ├── common/           # dispatchers, UiText, extensiones
 │   └── testing/          # fakes, MainDispatcherRule, builders
@@ -57,7 +58,7 @@ vscl-app/
 - El ViewModel no conoce Compose ni `Context`.
 - Fakes antes que mocks para repositorios.
 - La severidad nunca se comunica solo con color: siempre con texto (Baja/Media/Alta).
-- Accesibilidad: áreas táctiles de 48 dp, texto escalable, contraste AA.
+- Accesibilidad: áreas táctiles de 48 dp, texto escalable, contraste AA. Los tests de Compose llevan la regla `AccessibilityChecks` (`core:testing`); los colores nuevos van en el tema con su par claro/oscuro y `ThemeTest` controla el contraste. Lo que se dibuja sobre el mapa usa `MapColors`.
 
 ## Datos del sitio santacruzdellago.gob.ar
 
@@ -73,7 +74,9 @@ Fallas que el scraper debe normalizar:
 - Año mal rotulado (ORD 470 dice “2020” dentro de 2026; ORD 145 dice “2026” dentro de 2016) → tomar el año de la sección.
 - Slugs inestables (“donde-alojarse - Copy”, “donde-comer-2”) → no depender del slug.
 - Si la cantidad de fichas cae más de 30 %, el job falla y no publica.
-- Pendiente: verificar si `/wp-json/wp/v2/posts` responde (no se pudo comprobar).
+- `/wp-json/wp/v2/posts` responde (verificado el 2026-12-14): los avisos salen de la WP REST API.
+- ORD 192-2018 BIS y 184-2018 tienen el título como enlace → `url = null` y `BROKEN_LINK`.
+- Enlaces cortos de Google Maps sin coordenadas → el scraper lee la redirección (`!3d<lat>!4d<lng>`), sin API con clave; si no resuelve, `UNRESOLVED_LOCATION`.
 
 ## APIs y servicios gratuitos
 
@@ -163,15 +166,18 @@ RECHAZADO → (terminal)
 - Bucket de fotos privado con URLs firmadas.
 - Límite de 5 reclamos por día por usuario.
 - `pg_cron` horario marca vencidos y escala al supervisor, y a la Secretaría de Gobierno a las 48 h. Las altas sin respuesta escalan a las 2 h.
-- Vistas de métricas: `v_area_performance`.
+- Vistas de métricas: `v_area_performance` (mes en curso) sobre la función `area_performance(desde, hasta)`.
+- Gestión lee `staff_claims` y `staff_claim_events` (con contacto y notas internas, filtradas por área); las alertas de plazos quedan en `staff_alerts`. Alta del personal en `docs/fase-6.md`.
 - Auth: vecino con login anónimo (opcionalmente vinculado a un e-mail); personal con e-mail.
+- Derecho de supresión: `delete_my_data` borra la cuenta del vecino, su contacto y comentarios; el reclamo queda con un `citizen_id` al azar. Política en `docs/site/privacidad.html` (se publica en Pages).
+- La app lee `supabase.url` y `supabase.anonKey` (clave pública) de `local.properties`; nunca se versionan. Guía en `docs/fase-5.md`.
 - Tests SQL con pgTAP en la base local de Supabase.
 
 ## Push
 
-Cada fila nueva de `claim_events` dispara un Database Webhook. La Edge Function `notify-claim` (TypeScript/Deno, unas 60 líneas, sin lógica de negocio) busca los tokens del autor y de los seguidores, envía un mensaje de datos por FCM HTTP v1 y borra los tokens inválidos.
+Cada fila nueva de `claim_events` o de `staff_alerts` dispara un Database Webhook. La Edge Function `notify-claim` (TypeScript/Deno, unas 60 líneas, sin lógica de negocio) pide los destinatarios a `push_targets_for_event` / `push_targets_for_alert` (SQL), envía un mensaje de datos por FCM HTTP v1 y borra los tokens inválidos. El texto lo arma la app.
 
-En Android, `FirebaseMessagingService` muestra la notificación con deep link `vscl://reclamos/{id}` y encola `SyncClaimWorker`.
+En Android, `VsclMessagingService` (`core:notifications`) muestra la notificación con deep link `vscl://reclamos/{id}` (Gestión: `vscl-gestion://reclamos/{id}`) y, en la app del vecino, encola `SyncClaimWorker`. Firebase se inicializa sin `google-services`, con datos de `local.properties`. Configuración en `docs/fase-7.md`.
 
 Canales:
 - “Mis reclamos” para el vecino.
@@ -214,7 +220,7 @@ La app del vecino usa azul lago; Gestión usa pizarra (`#24394A`).
 | 7 · Push y pulido | FCM, notify-claim, canales, deep links, calificación, accesibilidad | 2 sem |
 | 8 · Calidad y publicación | UI tests, R8, Baseline Profiles, privacidad, Play Store | 2 sem |
 
-Cada fase cierra con build verde en CI y un APK interno.
+Cada fase cierra con build verde en CI y un APK interno. Publicación (firma, Baseline Profile, Play): `docs/fase-8.md`.
 
 ## Pendiente de validar con la municipalidad
 
@@ -225,7 +231,7 @@ Cada fase cierra con build verde en CI y un APK interno.
 
 ## Cómo trabajar en este repo
 
-- Antes de cerrar una tarea: `./gradlew ktlintCheck detekt testDebugUnitTest`.
+- Antes de cerrar una tarea: `./gradlew ktlintCheck detekt testDebugUnitTest`. Si cambia un flujo crítico, también `connectedDebugAndroidTest` en un emulador (`docs/fase-8.md`).
 - Una rama y un PR por tarea, con commits chicos.
 - No agregar dependencias pagas ni APIs con clave facturable.
 - Ante una duda de alcance, revisar el PDF en `docs/` antes de inventar.

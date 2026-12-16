@@ -3,5 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.core.common)
+    api(libs.androidx.datastore.preferences)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
 }

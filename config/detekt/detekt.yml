@@ -5,10 +5,13 @@ config:
   validation: true
 
 naming:
+  # En Compose un archivo agrupa composables con su clase de soporte (ServiceActions, destinos de navegación).
+  MatchingDeclarationName:
+    active: false
   FunctionNaming:
     ignoreAnnotated: ['Composable']
   TopLevelPropertyNaming:
-    constantPattern: '[A-Z][A-Za-z0-9]*'
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
 
 complexity:
   LongParameterList:

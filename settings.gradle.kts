@@ -28,6 +28,9 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(":app")
 include(":app-gestion")
 
+// Baseline Profiles y benchmark de arranque (corre en un emulador o teléfono)
+include(":baselineprofile")
+
 // Core
 include(
     ":core:designsystem",
@@ -35,7 +38,8 @@ include(
     ":core:database",
     ":core:datastore",
     ":core:location",
-    ":core:claims",
+    ":core:claims:domain",
+    ":core:claims:data",
     ":core:notifications",
     ":core:common",
     ":core:testing",

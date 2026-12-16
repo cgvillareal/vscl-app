@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema oscuro del sistema: la ventana arranca oscura, igual que la superficie de Compose. -->
+    <style name="Theme.Vscl" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/vscl_surface</item>
+    </style>
+
+    <color name="vscl_surface">#FF111417</color>
+</resources>

@@ -18,6 +18,7 @@ internal fun Project.configureCompose(android: CommonExtension) {
         add("debugImplementation", libs.library("androidx-compose-ui-test-manifest"))
         add("testImplementation", libs.library("androidx-compose-ui-test-junit4"))
         add("testImplementation", libs.library("robolectric"))
+        add("testImplementation", libs.library("androidx-test-ext-junit"))
         add("androidTestImplementation", libs.library("androidx-compose-ui-test-junit4"))
     }
 }

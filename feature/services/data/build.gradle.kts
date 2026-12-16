@@ -4,8 +4,13 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.feature.services.domain)
+    api(projects.feature.services.domain)
     implementation(projects.core.common)
     implementation(projects.core.network)
     implementation(projects.core.database)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.core)
+
+    testImplementation(projects.core.testing)
+    testImplementation(libs.ktor.client.mock)
 }

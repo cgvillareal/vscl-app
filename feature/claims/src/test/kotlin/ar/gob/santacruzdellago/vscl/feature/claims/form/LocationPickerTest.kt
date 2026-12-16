@@ -57,6 +57,16 @@ class LocationPickerTest {
     }
 
     @Test
+    fun `el redondeo al redimensionar el mapa no cuenta como movimiento del vecino`() {
+        val filter = PinMoveFilter { lat, lng -> moves += lat to lng }
+        filter.prepareMove(GeoPoint(-31.3702, -64.5175), -31.0, -64.0)
+
+        assertFalse(filter.report(-31.370208, -64.517491)) // ~1 m: un píxel a zoom 17
+        assertTrue(moves.isEmpty())
+        assertTrue(filter.report(-31.3705, -64.5175)) // ~33 m: lo movió el vecino
+    }
+
+    @Test
     fun `muestra la atribucion de OpenStreetMap`() {
         compose.setContent { VsclTheme { LocationPicker(GeoPoint(-31.37, -64.52), { _, _ -> }) } }
         compose.onNodeWithText("© colaboradores de OpenStreetMap").assertExists()

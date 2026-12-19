@@ -18,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -75,7 +76,9 @@ internal fun LocationPicker(point: GeoPoint?, onMoved: (Double, Double) -> Unit,
         }
     }
 
-    Box(modifier) {
+    // osmdroid dibuja las teselas que van entrando fuera de su recuadro: sin recortar, al moverlo tapaba
+    // los textos de arriba y de abajo del formulario.
+    Box(modifier.clipToBounds()) {
         AndroidView(
             factory = { mapView },
             update = { view -> point?.let { filter.moveTo(view, it) } },

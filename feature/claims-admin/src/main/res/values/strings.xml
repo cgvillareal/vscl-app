@@ -112,6 +112,34 @@
     <string name="feature_claims_admin_action_mitigate">Zona asegurada</string>
     <string name="feature_claims_admin_action_note">Agregar nota</string>
 
+    <!-- Sección de acciones: próximo paso y el resto agrupado -->
+    <string name="feature_claims_admin_next_step">Próximo paso</string>
+    <string name="feature_claims_admin_more_actions">Más acciones (%1$d)</string>
+    <string name="feature_claims_admin_less_actions">Ocultar acciones</string>
+    <string name="feature_claims_admin_group_severity">Severidad</string>
+    <string name="feature_claims_admin_group_work">Trabajo</string>
+    <string name="feature_claims_admin_group_routing">Asignación</string>
+    <string name="feature_claims_admin_group_other">Otras</string>
+    <string name="feature_claims_admin_next_confirm">Al confirmar la severidad quedan fijos los plazos del reclamo.</string>
+    <string name="feature_claims_admin_next_accept">Elegí el área que lo va a resolver.</string>
+    <string name="feature_claims_admin_next_take">Tomalo para empezar a trabajar: el vecino ve que está en curso.</string>
+    <string name="feature_claims_admin_next_mitigate">Es grave: señalizá el lugar y sacá una foto, en menos de 24 h.</string>
+    <string name="feature_claims_admin_next_resume">Está en pausa. Retomalo cuando puedas seguir.</string>
+    <string name="feature_claims_admin_next_resolve">Cuando esté terminado, resolvelo con una nota y, si podés, la foto del después.</string>
+    <string name="feature_claims_admin_desc_confirm">Dejar la que eligió el vecino.</string>
+    <string name="feature_claims_admin_desc_adjust">Cambiarla, con un motivo que ve el vecino.</string>
+    <string name="feature_claims_admin_desc_accept">Mandarlo al área que corresponde.</string>
+    <string name="feature_claims_admin_desc_take">Pasarlo a en curso.</string>
+    <string name="feature_claims_admin_desc_resume">Volver a en curso.</string>
+    <string name="feature_claims_admin_desc_pause">Ponerlo en espera, con motivo. El plazo se frena.</string>
+    <string name="feature_claims_admin_desc_derive">Pasarlo a otra área, con motivo. El plazo vuelve a empezar.</string>
+    <string name="feature_claims_admin_desc_reject">Cerrarlo sin resolver, con un motivo que ve el vecino.</string>
+    <string name="feature_claims_admin_desc_resolve">Con una nota y la foto del después.</string>
+    <string name="feature_claims_admin_desc_reopen">Volver a abrirlo, con motivo.</string>
+    <string name="feature_claims_admin_desc_assign">Elegir quién del área lo atiende.</string>
+    <string name="feature_claims_admin_desc_mitigate">Foto del lugar señalizado.</string>
+    <string name="feature_claims_admin_desc_note">Pública para el vecino o interna.</string>
+
     <string name="feature_claims_admin_dialog_cancel">Cancelar</string>
     <string name="feature_claims_admin_dialog_confirm">Confirmar</string>
     <string name="feature_claims_admin_reason">Motivo (lo ve el vecino)</string>

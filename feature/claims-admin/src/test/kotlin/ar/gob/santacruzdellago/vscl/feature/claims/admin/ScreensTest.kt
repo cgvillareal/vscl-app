@@ -159,6 +159,35 @@ class ScreensTest {
     }
 
     @Test
+    fun `acciones con un próximo paso destacado y el resto agrupado y plegado`() {
+        val claim = inboxClaim(confirmed = true)
+        compose.setContent {
+            VsclTheme(brand = VsclBrand.Gestion) {
+                AdminClaimDetailScreen(
+                    AdminClaimDetailUiState(
+                        isLoading = false,
+                        claim = claim,
+                        actions = listOf(StaffAction.TAKE, StaffAction.DERIVE, StaffAction.REJECT, StaffAction.NOTE),
+                    ),
+                    AdminDetailCallbacks(onAction = { events += it.name }),
+                )
+            }
+        }
+        compose.onNodeWithText("Próximo paso").assertIsDisplayed()
+        compose.onNodeWithText("Tomalo para empezar a trabajar: el vecino ve que está en curso.").assertIsDisplayed()
+        compose.onNodeWithText("Derivar").assertDoesNotExist()
+        compose.onNodeWithText("Más acciones (3)").performClick()
+        compose.onNodeWithText("Asignación").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Pasarlo a otra área, con motivo. El plazo vuelve a empezar.").performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText("Rechazar").performScrollTo().performClick()
+        compose.onNodeWithText("Ocultar acciones").performScrollTo().performClick()
+        compose.onNodeWithText("Derivar").assertDoesNotExist()
+        compose.onNodeWithText("Tomar").performClick()
+        assertEquals(listOf("REJECT", "TAKE"), events)
+    }
+
+    @Test
     fun `detalle con revisión de severidad, contacto, acciones e historial`() {
         val claim = inboxClaim(confirmed = false, followers = 2)
         compose.setContent {
@@ -206,7 +235,8 @@ class ScreensTest {
         compose.onNodeWithText("Severidad reportada: media").assertIsDisplayed()
         compose.onNodeWithText("Confirmá o ajustá la severidad.").assertIsDisplayed()
         compose.onNodeWithText("Confirmar media").performClick()
-        compose.onNodeWithText("Tomar").performClick()
+        compose.onNodeWithText("Más acciones (2)").performClick()
+        compose.onNodeWithText("Tomar").performScrollTo().performClick()
         compose.onNodeWithText("“Pozo grande en la esquina”").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Referencia: Frente a la plaza").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Cómo llegar").performScrollTo().performClick()

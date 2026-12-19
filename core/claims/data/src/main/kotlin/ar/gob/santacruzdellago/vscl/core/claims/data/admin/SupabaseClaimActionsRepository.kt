@@ -6,7 +6,6 @@ import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimSeverity
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimStatus
 import ar.gob.santacruzdellago.vscl.core.claims.domain.LocalPhoto
 import ar.gob.santacruzdellago.vscl.core.claims.domain.admin.ClaimActionsRepository
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -85,8 +84,9 @@ class SupabaseClaimActionsRepository(
             put("p_claim_id", id)
             params()
         }
-        api.rpc(function, body, JsonElement.serializer())
-        Unit
+        // Sin leer la respuesta: varias acciones son `returns void` (204 sin cuerpo) y el resultado se ve al
+        // volver a leer el reclamo. Leerla como JSON fallaba con la acción ya hecha (“Algo salió mal”).
+        api.rpcUnit(function, body)
     }.onSuccess { inbox.refreshClaim(id) }
 
     private fun kotlinx.serialization.json.JsonObjectBuilder.putText(key: String, value: String?) {

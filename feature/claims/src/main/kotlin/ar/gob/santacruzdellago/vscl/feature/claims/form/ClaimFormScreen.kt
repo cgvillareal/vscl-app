@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,13 +30,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -67,6 +72,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimFormError
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimFormStep
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimSeverity
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimType
@@ -444,28 +450,15 @@ private fun LocationStep(state: ClaimFormUiState, callbacks: ClaimFormCallbacks,
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Dimens.MinTouchTarget)
-            .toggleable(value = state.consent, onValueChange = callbacks.onConsentChange, role = Role.Checkbox),
-    ) {
-        Checkbox(checked = state.consent, onCheckedChange = null)
-        Text(
-            text = stringResource(R.string.feature_claims_consent),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = Dimens.SpaceS),
-        )
-    }
     Text(stringResource(R.string.feature_claims_offline_queue), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
 private fun ErrorList(state: ClaimFormUiState) {
-    if (state.errors.isEmpty()) return
+    if (state.errors.none { it != ClaimFormError.CONSENT_REQUIRED }) return
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        state.errors.sortedBy { it.ordinal }.forEach { error ->
+        // El de consentimiento se muestra junto a la casilla, al lado del botón de enviar.
+        state.errors.filter { it != ClaimFormError.CONSENT_REQUIRED }.sortedBy { it.ordinal }.forEach { error ->
             Text(
                 text = stringResource(error.messageRes()),
                 color = MaterialTheme.colorScheme.error,
@@ -479,17 +472,93 @@ private fun ErrorList(state: ClaimFormUiState) {
 private fun NavigationButtons(state: ClaimFormUiState, callbacks: ClaimFormCallbacks) {
     val first = state.step == ClaimFormStep.TYPE_AND_SEVERITY
     val last = state.step == ClaimFormStep.LOCATION
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(Dimens.SpaceM),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceS),
-    ) {
-        OutlinedButton(onClick = callbacks.onBack, modifier = Modifier.weight(1f)) {
-            Text(stringResource(if (first) R.string.feature_claims_close else R.string.feature_claims_back))
+    Column(Modifier.fillMaxWidth()) {
+        if (last) {
+            HorizontalDivider()
+            ConsentBar(state, callbacks)
         }
-        Button(onClick = callbacks.onNext, enabled = !state.submitting, modifier = Modifier.weight(1f)) {
-            Text(stringResource(if (last) R.string.feature_claims_send else R.string.feature_claims_next))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.SpaceM),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceS),
+        ) {
+            OutlinedButton(
+                onClick = callbacks.onBack,
+                enabled = !state.submitting,
+                modifier = Modifier.weight(1f).heightIn(min = Dimens.MinTouchTarget),
+            ) {
+                Text(stringResource(if (first) R.string.feature_claims_close else R.string.feature_claims_back))
+            }
+            Button(
+                onClick = callbacks.onNext,
+                enabled = !state.submitting,
+                modifier = Modifier.weight(1f).heightIn(min = Dimens.MinTouchTarget),
+            ) {
+                if (last && state.submitting) {
+                    CircularProgressIndicator(
+                        strokeWidth = 2.dp,
+                        color = LocalContentColor.current,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(
+                        stringResource(R.string.feature_claims_sending),
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                } else {
+                    Text(stringResource(if (last) R.string.feature_claims_send else R.string.feature_claims_next))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Consentimiento (Ley 25.326) fijo arriba del botón de enviar, para que no quede escondido al final
+ * del paso 3. Se pide la primera vez; después solo se recuerda que ya se dio.
+ */
+@Composable
+private fun ConsentBar(state: ClaimFormUiState, callbacks: ClaimFormCallbacks) {
+    if (state.consentRemembered) {
+        Text(
+            text = stringResource(R.string.feature_claims_consent_remembered),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = Dimens.SpaceM, end = Dimens.SpaceM, top = Dimens.SpaceS),
+        )
+        return
+    }
+    val missing = ClaimFormError.CONSENT_REQUIRED in state.errors
+    Column(Modifier.padding(start = Dimens.SpaceS, end = Dimens.SpaceM, top = Dimens.SpaceXs)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Dimens.MinTouchTarget)
+                .toggleable(
+                    value = state.consent,
+                    enabled = !state.submitting,
+                    onValueChange = callbacks.onConsentChange,
+                    role = Role.Checkbox,
+                ),
+        ) {
+            Checkbox(checked = state.consent, onCheckedChange = null)
+            Text(
+                text = stringResource(R.string.feature_claims_consent),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = Dimens.SpaceS),
+            )
+        }
+        if (missing) {
+            Text(
+                text = stringResource(R.string.feature_claims_error_consent),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .padding(start = Dimens.SpaceS)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
         }
     }
 }

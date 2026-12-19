@@ -2,6 +2,7 @@ package ar.gob.santacruzdellago.vscl.core.claims.data.di
 
 import ar.gob.santacruzdellago.vscl.core.claims.data.ClaimSyncScheduler
 import ar.gob.santacruzdellago.vscl.core.claims.data.ClaimUploader
+import ar.gob.santacruzdellago.vscl.core.claims.data.DataStoreConsentStore
 import ar.gob.santacruzdellago.vscl.core.claims.data.FileSystemLocalFiles
 import ar.gob.santacruzdellago.vscl.core.claims.data.LocalFiles
 import ar.gob.santacruzdellago.vscl.core.claims.data.OfflineFirstClaimsRepository
@@ -27,6 +28,7 @@ import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseAuth
 import ar.gob.santacruzdellago.vscl.core.claims.data.work.WorkManagerClaimSyncScheduler
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimTypesRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimsRepository
+import ar.gob.santacruzdellago.vscl.core.claims.domain.ConsentStore
 import ar.gob.santacruzdellago.vscl.core.claims.domain.PhotoStore
 import ar.gob.santacruzdellago.vscl.core.claims.domain.PrivacyRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ResolvedClaimRepository
@@ -63,7 +65,8 @@ val claimsDataModule = module {
     single { OfflineFirstClaimsRepository(get(), get(), get(), get(), get(), get()) }
     single<ClaimsRepository> { get<OfflineFirstClaimsRepository>() }
     single<ResolvedClaimRepository> { get<OfflineFirstClaimsRepository>() }
-    single<PrivacyRepository> { SupabasePrivacyRepository(get(), get(), get(), get(), get()) }
+    single<ConsentStore> { DataStoreConsentStore(get()) }
+    single<PrivacyRepository> { SupabasePrivacyRepository(get(), get(), get(), get(), get(), get()) }
     single<ClaimTypesRepository> { SupabaseClaimTypesRepository(get(), get(), get()) }
     single<PushListener> { VecinoPushListener(androidContext(), get()) }
 }

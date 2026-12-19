@@ -10,6 +10,7 @@ import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimSeverity
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimType
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimTypesRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimsRepository
+import ar.gob.santacruzdellago.vscl.core.claims.domain.ConsentStore
 import ar.gob.santacruzdellago.vscl.core.claims.domain.GeoPoint
 import ar.gob.santacruzdellago.vscl.core.claims.domain.LocalPhoto
 import ar.gob.santacruzdellago.vscl.core.claims.domain.MunicipalArea
@@ -48,6 +49,9 @@ data class ClaimFormUiState(
     val locating: Boolean = false,
     val reference: String = "",
     val consent: Boolean = false,
+
+    /** Ya lo aceptó en un reclamo anterior: no se vuelve a pedir. */
+    val consentRemembered: Boolean = false,
     val errors: Set<ClaimFormError> = emptySet(),
     val showEmergencyNotice: Boolean = false,
     val nearby: NearbyClaim? = null,
@@ -77,6 +81,7 @@ class ClaimFormViewModel(
     private val photoStore: PhotoStore,
     private val locationProvider: LocationProvider,
     private val geocoder: ReverseGeocoder,
+    private val consentStore: ConsentStore,
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) : ViewModel() {
 
@@ -94,6 +99,14 @@ class ClaimFormViewModel(
 
     init {
         viewModelScope.launch { types.observeTypes().collect { list -> state.update { it.copy(types = list) } } }
+        viewModelScope.launch {
+            consentStore.accepted.collect { remembered ->
+                state.update {
+                    val errors = if (remembered) it.errors - ClaimFormError.CONSENT_REQUIRED else it.errors
+                    it.copy(consentRemembered = remembered, consent = it.consent || remembered, errors = errors)
+                }
+            }
+        }
         refreshTypes()
     }
 
@@ -250,6 +263,8 @@ class ClaimFormViewModel(
     private suspend fun enqueue() {
         state.update { it.copy(submitting = true) }
         val id = claims.enqueue(state.value.toDraft())
+        // Se recuerda recién cuando el reclamo quedó guardado con el consentimiento dado.
+        if (!state.value.consentRemembered) consentStore.accept()
         state.update { it.copy(submitting = false) }
         events.send(ClaimFormEvent.Submitted(id))
     }

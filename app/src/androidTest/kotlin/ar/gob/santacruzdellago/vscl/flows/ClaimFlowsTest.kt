@@ -141,7 +141,10 @@ class ClaimFlowsTest {
 
         // Paso 3: la app pide la ubicación sola (permiso ya dado, GPS simulado).
         compose.waitForText("Precisión del GPS: 8 m")
-        compose.onNodeWithText("Acepto que la municipalidad", substring = true).performScrollTo().performClick()
+        // La primera vez se pide el consentimiento; después la app lo recuerda.
+        compose.onAllNodesWithText("Acepto que la municipalidad", substring = true).fetchSemanticsNodes()
+            .takeIf { it.isNotEmpty() }
+            ?.let { compose.onNodeWithText("Acepto que la municipalidad", substring = true).performClick() }
         compose.onNodeWithText("Enviar reclamo").performClick()
         compose.waitForText("Seguimiento")
     }

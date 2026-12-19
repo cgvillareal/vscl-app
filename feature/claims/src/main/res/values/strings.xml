@@ -53,7 +53,9 @@
     <string name="feature_claims_outside_area">El punto parece estar fuera de Villa Santa Cruz del Lago. Revisá el pin antes de enviar.</string>
     <string name="feature_claims_reference">Referencia (opcional)</string>
     <string name="feature_claims_reference_hint">Ej.: frente a la escuela</string>
-    <string name="feature_claims_consent">Acepto que la municipalidad use la foto y la ubicación para atender el reclamo (Ley 25.326).</string>
+    <string name="feature_claims_consent">Acepto que la municipalidad use la foto y la ubicación para atender mis reclamos (Ley 25.326). No te lo vamos a volver a preguntar.</string>
+    <string name="feature_claims_consent_remembered">Ya aceptaste que la municipalidad use la foto y la ubicación de tus reclamos (Ley 25.326). Podés borrar tus datos cuando quieras desde Más › Tus datos.</string>
+    <string name="feature_claims_sending">Enviando…</string>
     <string name="feature_claims_location_failed">No pudimos leer tu ubicación. Mové el mapa hasta el lugar del problema.</string>
     <string name="feature_claims_location_denied">Sin permiso de ubicación: mové el mapa hasta el lugar del problema.</string>
     <string name="feature_claims_map_attribution">© colaboradores de OpenStreetMap</string>
@@ -69,7 +71,7 @@
     <string name="feature_claims_error_location">Marcá el lugar en el mapa.</string>
     <string name="feature_claims_error_accuracy">La ubicación es poco precisa: ajustá el pin sobre el lugar exacto.</string>
     <string name="feature_claims_error_contact">Escribí un e-mail o teléfono válido, o dejalo vacío.</string>
-    <string name="feature_claims_error_consent">Para enviar el reclamo tenés que aceptar el uso de la foto y la ubicación.</string>
+    <string name="feature_claims_error_consent">Para enviar el reclamo marcá la casilla de arriba.</string>
 
     <!-- Aviso de emergencia -->
     <string name="feature_claims_emergency_title">¿Hay peligro ahora?</string>

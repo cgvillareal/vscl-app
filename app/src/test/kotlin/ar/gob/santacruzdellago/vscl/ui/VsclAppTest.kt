@@ -15,10 +15,10 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.koin.core.context.loadKoinModules
 import org.koin.core.context.stopKoin
@@ -29,6 +29,16 @@ import org.koin.dsl.module
  */
 @RunWith(AndroidJUnit4::class)
 class VsclAppTest {
+
+    /**
+     * Robolectric crea la Application en cada test: Koin se detiene para que pueda volver a arrancar.
+     * Es la regla de afuera para correr al final de todo: un `@After` corre antes que el chequeo de
+     * [AccessibilityChecks], que todavía recompone pantallas que leen Koin.
+     */
+    @get:Rule(order = -1)
+    val koin = object : ExternalResource() {
+        override fun after() = stopKoin()
+    }
 
     @get:Rule(order = 0)
     val compose = createComposeRule()
@@ -46,10 +56,6 @@ class VsclAppTest {
             },
         )
     }
-
-    /** Robolectric crea la Application en cada test: Koin se detiene para que pueda volver a arrancar. */
-    @After
-    fun stop() = stopKoin()
 
     @Test
     fun `navega por las pestanas, turismo y el mapa`() {

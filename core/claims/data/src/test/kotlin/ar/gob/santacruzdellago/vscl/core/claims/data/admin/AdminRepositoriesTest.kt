@@ -233,7 +233,7 @@ class AdminRepositoriesTest {
     @Test
     fun `zona asegurada sube la foto a la carpeta del agente y después llama al RPC`() = runTest {
         supabase.on("POST /storage/v1/object/claim-photos/vecino-1/c1/foto-1.jpg", body = "{}")
-        supabase.on("POST /rest/v1/rpc/mark_mitigated", body = "null")
+        supabase.onNoContent("POST /rest/v1/rpc/mark_mitigated") // returns void: 204 sin cuerpo
         supabase.on("GET /rest/v1/staff_claims", body = "[]")
 
         actions.markMitigated("c1", LocalPhoto("/cache/valla.jpg"), "Vallado").getOrThrow()
@@ -250,8 +250,8 @@ class AdminRepositoriesTest {
     fun `resolver sin foto, si la foto falla no se resuelve, y el resto de las acciones`() = runTest {
         supabase.on("POST /rest/v1/rpc/resolve_claim", body = "\"RESUELTO\"")
         supabase.on("POST /rest/v1/rpc/set_claim_severity", body = "\"MEDIA\"")
-        supabase.on("POST /rest/v1/rpc/assign_claim", body = "null")
-        supabase.on("POST /rest/v1/rpc/add_claim_note", body = "null")
+        supabase.onNoContent("POST /rest/v1/rpc/assign_claim") // returns void: 204 sin cuerpo
+        supabase.onNoContent("POST /rest/v1/rpc/add_claim_note") // returns void: 204 sin cuerpo
         supabase.on("GET /rest/v1/staff_claims", body = "[]")
 
         actions.resolve("c1", "Se rellenó", photo = null).getOrThrow()

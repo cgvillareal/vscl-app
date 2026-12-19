@@ -1,5 +1,10 @@
 package ar.gob.santacruzdellago.vscl.feature.claims.form
 
+import android.content.Context
+import android.os.Looper
+import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
@@ -7,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import ar.gob.santacruzdellago.vscl.core.claims.domain.GeoPoint
 import ar.gob.santacruzdellago.vscl.core.designsystem.theme.VsclTheme
 import ar.gob.santacruzdellago.vscl.core.testing.compose.AccessibilityChecks
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,6 +23,9 @@ import org.osmdroid.config.Configuration
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint as OsmGeoPoint
+import org.osmdroid.views.overlay.MapEventsOverlay
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(AndroidJUnit4::class)
 class LocationPickerTest {
@@ -27,6 +36,10 @@ class LocationPickerTest {
     /** Al final de cada test: áreas táctiles de 48 dp y nombres para TalkBack. */
     @get:Rule(order = 1)
     val accessibility = AccessibilityChecks(compose)
+
+    private companion object {
+        const val MAP_PX = 800
+    }
 
     private val moves = mutableListOf<Pair<Double, Double>>()
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -64,6 +77,48 @@ class LocationPickerTest {
         assertFalse(filter.report(-31.370208, -64.517491)) // ~1 m: un píxel a zoom 17
         assertTrue(moves.isEmpty())
         assertTrue(filter.report(-31.3705, -64.5175)) // ~33 m: lo movió el vecino
+    }
+
+    @Test
+    fun `mientras el dedo esta en el mapa el formulario no le roba el gesto`() {
+        val parent = RecordingParent(context)
+        val view = createPickerMapView(context, PinMoveFilter { _, _ -> })
+        parent.addView(view)
+
+        assertFalse(KeepGesturesInMap.onTouch(view, touch(MotionEvent.ACTION_DOWN)))
+        assertEquals(true, parent.disallow)
+        KeepGesturesInMap.onTouch(view, touch(MotionEvent.ACTION_MOVE))
+        assertEquals(true, parent.disallow)
+        KeepGesturesInMap.onTouch(view, touch(MotionEvent.ACTION_UP))
+        assertEquals(false, parent.disallow)
+    }
+
+    @Test
+    fun `tocar un punto lleva el mapa hasta dejarlo bajo el pin`() {
+        val view = createPickerMapView(context, PinMoveFilter { _, _ -> })
+        assertEquals(1, view.overlays.filterIsInstance<MapEventsOverlay>().size)
+        // osmdroid no anima un mapa sin tamaño: lo guarda para después del primer layout.
+        view.measure(exactly(MAP_PX), exactly(MAP_PX))
+        view.layout(0, 0, MAP_PX, MAP_PX)
+
+        assertTrue(TapToCenter(view).singleTapConfirmedHelper(OsmGeoPoint(-31.3650, -64.5100)))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+
+        assertEquals(-31.3650, view.mapCenter.latitude, 1e-4)
+        assertEquals(-64.5100, view.mapCenter.longitude, 1e-4)
+    }
+
+    private fun touch(action: Int) = MotionEvent.obtain(0, 0, action, 0f, 0f, 0)
+
+    private fun exactly(px: Int) = View.MeasureSpec.makeMeasureSpec(px, View.MeasureSpec.EXACTLY)
+
+    private class RecordingParent(context: Context) : FrameLayout(context) {
+        var disallow: Boolean? = null
+
+        override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
+            disallow = disallowIntercept
+            super.requestDisallowInterceptTouchEvent(disallowIntercept)
+        }
     }
 
     @Test

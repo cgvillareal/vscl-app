@@ -1,6 +1,9 @@
 package ar.gob.santacruzdellago.vscl.feature.claims.form
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.view.MotionEvent
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,12 +35,14 @@ import java.io.File
 import kotlin.math.abs
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.DelayedMapListener
+import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint as OsmGeoPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.MapEventsOverlay
 
 private const val PICKER_ZOOM = 17.0
 private const val SETTLE_MS = 400L
@@ -44,7 +50,8 @@ private val PIN_SIZE = 48.dp
 
 /**
  * Mapa OSM con un pin fijo en el centro: el vecino mueve el mapa hasta que el pin quede sobre el
- * problema. Más fácil de usar con un dedo que arrastrar un marcador, y accesible con TalkBack
+ * problema, o toca un punto y el mapa lo lleva bajo el pin. Pellizcar o tocar dos veces cambia el zoom.
+ * Más fácil de usar con un dedo que arrastrar un marcador, y accesible con TalkBack
  * (el botón “Usar mi ubicación” resuelve lo mismo sin el mapa).
  */
 @Composable
@@ -69,7 +76,9 @@ internal fun LocationPicker(point: GeoPoint?, onMoved: (Double, Double) -> Unit,
         }
     }
 
-    Box(modifier) {
+    // osmdroid dibuja las teselas que van entrando fuera de su recuadro: sin recortar, al moverlo tapaba
+    // los textos de arriba y de abajo del formulario.
+    Box(modifier.clipToBounds()) {
         AndroidView(
             factory = { mapView },
             update = { view -> point?.let { filter.moveTo(view, it) } },
@@ -106,7 +115,32 @@ internal fun createPickerMapView(context: Context, filter: PinMoveFilter): MapVi
         controller.setZoom(PICKER_ZOOM)
         controller.setCenter(OsmGeoPoint(MunicipalArea.CENTER.latitude, MunicipalArea.CENTER.longitude))
         addMapListener(DelayedMapListener(filter, SETTLE_MS))
+        overlays += MapEventsOverlay(TapToCenter(this))
+        setOnTouchListener(KeepGesturesInMap)
     }
+}
+
+/**
+ * El mapa está dentro del formulario, que tiene scroll: sin esto el formulario se queda con los arrastres
+ * y los pellizcos. Mientras el dedo está sobre el mapa, le pide al contenedor que no intercepte.
+ */
+internal object KeepGesturesInMap : View.OnTouchListener {
+    @SuppressLint("ClickableViewAccessibility") // no consume el toque: el mapa lo sigue manejando
+    override fun onTouch(view: View, event: MotionEvent): Boolean {
+        val inGesture = event.actionMasked != MotionEvent.ACTION_UP && event.actionMasked != MotionEvent.ACTION_CANCEL
+        view.parent?.requestDisallowInterceptTouchEvent(inGesture)
+        return false
+    }
+}
+
+/** Tocar un punto lleva el mapa hasta dejarlo bajo el pin; [PinMoveFilter] lo informa al terminar. */
+internal class TapToCenter(private val map: MapView) : MapEventsReceiver {
+    override fun singleTapConfirmedHelper(point: OsmGeoPoint): Boolean {
+        map.controller.animateTo(point)
+        return true
+    }
+
+    override fun longPressHelper(point: OsmGeoPoint): Boolean = false
 }
 
 /**

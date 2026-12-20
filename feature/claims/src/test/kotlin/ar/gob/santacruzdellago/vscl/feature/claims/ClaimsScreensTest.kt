@@ -232,11 +232,36 @@ class ClaimsScreensTest {
         compose.onNodeWithText(
             "Referencia (opcional)",
         ).performScrollTo().performTextInput("frente a la escuela")
-        compose.onNodeWithText("Acepto", substring = true).performScrollTo().performClick()
+        // La casilla y su error quedan fijos junto al botón de enviar, fuera del scroll.
+        compose.onNodeWithText("Para enviar el reclamo marcá la casilla de arriba.").assertIsDisplayed()
+        compose.onNodeWithText("Acepto", substring = true).assertIsDisplayed().performClick()
         compose.onNodeWithText("Usar mi ubicación").performScrollTo().performClick()
         compose.onNodeWithText("Enviar reclamo").performClick()
         assertEquals("pin -31.0", events.first())
         assertEquals(listOf("referencia", "consentimiento true", "ubicar", "siguiente"), events.distinct().drop(1))
+    }
+
+    @Test
+    fun `paso 3 con el consentimiento ya dado y enviando`() {
+        compose.setContent {
+            VsclTheme {
+                ClaimFormScreen(
+                    state = ClaimFormUiState(
+                        step = ClaimFormStep.LOCATION,
+                        location = PickedLocation(GeoPoint(-31.37, -64.51), 8f, "Plaza central"),
+                        consent = true,
+                        consentRemembered = true,
+                        submitting = true,
+                    ),
+                    callbacks = formCallbacks(),
+                )
+            }
+        }
+        compose.onNodeWithText("Ya aceptaste", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Acepto", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Enviando…").assertIsDisplayed()
+        compose.onNodeWithText("Enviar reclamo").assertDoesNotExist()
+        compose.onNodeWithText("Atrás").assertIsNotEnabled()
     }
 
     @Test

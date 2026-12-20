@@ -11,6 +11,7 @@ import ar.gob.santacruzdellago.vscl.core.testing.MainDispatcherRule
 import ar.gob.santacruzdellago.vscl.feature.claims.BACHE
 import ar.gob.santacruzdellago.vscl.feature.claims.FakeClaimTypesRepository
 import ar.gob.santacruzdellago.vscl.feature.claims.FakeClaimsRepository
+import ar.gob.santacruzdellago.vscl.feature.claims.FakeConsentStore
 import ar.gob.santacruzdellago.vscl.feature.claims.FakeGeocoder
 import ar.gob.santacruzdellago.vscl.feature.claims.FakeLocationProvider
 import ar.gob.santacruzdellago.vscl.feature.claims.FakePhotoStore
@@ -36,8 +37,9 @@ class ClaimFormViewModelTest {
     private val photos = FakePhotoStore()
     private val location = FakeLocationProvider()
     private val geocoder = FakeGeocoder()
+    private val consent = FakeConsentStore()
 
-    private fun viewModel() = ClaimFormViewModel(types, claims, photos, location, geocoder) { "local-1" }
+    private fun viewModel() = ClaimFormViewModel(types, claims, photos, location, geocoder, consent) { "local-1" }
 
     /** Completa los tres pasos con un bache de severidad media. */
     private fun ClaimFormViewModel.fillValid() {
@@ -206,6 +208,39 @@ class ClaimFormViewModelTest {
         assertEquals("local-1" to "Av. Los Pinos 120", draft.localId to draft.location?.address)
         assertEquals("frente a la escuela", draft.reference)
         assertFalse(vm.uiState.value.submitting)
+    }
+
+    @Test
+    fun `el consentimiento se recuerda al enviar y no se vuelve a pedir`() = runTest {
+        val vm = viewModel()
+        assertFalse(vm.uiState.value.consentRemembered)
+        vm.uiEvents.test {
+            vm.fillValid()
+            vm.onSubmit()
+            awaitItem()
+        }
+        assertTrue(consent.state.value)
+
+        val next = viewModel()
+        assertTrue(next.uiState.value.consentRemembered)
+        assertTrue(next.uiState.value.consent)
+        next.uiEvents.test {
+            next.onTypeSelected(BACHE)
+            next.onSeveritySelected(ClaimSeverity.MEDIA)
+            next.onNext()
+            next.onDescriptionChange("Pozo que obliga a esquivarlo")
+            next.onNext()
+            next.onLocate()
+            next.onSubmit() // sin tildar nada
+            assertEquals(ClaimFormEvent.Submitted("local-1"), awaitItem())
+        }
+    }
+
+    @Test
+    fun `sin enviar no se recuerda el consentimiento`() = runTest {
+        val vm = viewModel()
+        vm.fillValid()
+        assertFalse(consent.state.value)
     }
 
     @Test

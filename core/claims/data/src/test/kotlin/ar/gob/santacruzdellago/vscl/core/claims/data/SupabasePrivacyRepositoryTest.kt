@@ -4,14 +4,17 @@ import ar.gob.santacruzdellago.vscl.core.claims.data.remote.SupabaseConfig
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimDraft
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimSeverity
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimType
+import ar.gob.santacruzdellago.vscl.core.claims.domain.ConsentStore
 import ar.gob.santacruzdellago.vscl.core.claims.domain.GeoPoint
 import ar.gob.santacruzdellago.vscl.core.claims.domain.LocalPhoto
 import ar.gob.santacruzdellago.vscl.core.claims.domain.PickedLocation
 import ar.gob.santacruzdellago.vscl.core.common.error.AppError
 import ar.gob.santacruzdellago.vscl.core.testing.dao.FakeClaimDao
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -22,10 +25,22 @@ class SupabasePrivacyRepositoryTest {
     private val supabase = FakeSupabase()
     private val dao = FakeClaimDao()
     private val files = FakeLocalFiles()
+    private val consent = object : ConsentStore {
+        val state = MutableStateFlow(true)
+        override val accepted = state
+
+        override suspend fun accept() {
+            state.value = true
+        }
+
+        override suspend fun clear() {
+            state.value = false
+        }
+    }
     private val privacy = privacy(supabase.config)
 
     private fun privacy(config: SupabaseConfig) =
-        SupabasePrivacyRepository(config, supabase.api, supabase.auth, dao, files)
+        SupabasePrivacyRepository(config, supabase.api, supabase.auth, dao, files, consent)
 
     private suspend fun enqueueClaim() {
         OfflineFirstClaimsRepository(dao, supabase.api, supabase.config, {}, files, supabase.clock).enqueue(
@@ -55,6 +70,7 @@ class SupabasePrivacyRepositoryTest {
         assertEquals(emptyList<Any>(), dao.photos.value)
         assertEquals(listOf("/fotos/a.jpg"), files.deleted)
         assertNull(supabase.sessions.session)
+        assertFalse(consent.state.value)
     }
 
     @Test

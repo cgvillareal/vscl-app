@@ -8,6 +8,7 @@ import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimStatus
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimType
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimTypesRepository
 import ar.gob.santacruzdellago.vscl.core.claims.domain.ClaimsRepository
+import ar.gob.santacruzdellago.vscl.core.claims.domain.ConsentStore
 import ar.gob.santacruzdellago.vscl.core.claims.domain.GeoPoint
 import ar.gob.santacruzdellago.vscl.core.claims.domain.LocalPhoto
 import ar.gob.santacruzdellago.vscl.core.claims.domain.NearbyClaim
@@ -116,6 +117,19 @@ class FakeClaimsRepository :
     }
 
     override suspend fun photos(id: String): Result<ClaimPhotos> = photos
+}
+
+class FakeConsentStore(accepted: Boolean = false) : ConsentStore {
+    val state = MutableStateFlow(accepted)
+    override val accepted: Flow<Boolean> = state
+
+    override suspend fun accept() {
+        state.value = true
+    }
+
+    override suspend fun clear() {
+        state.value = false
+    }
 }
 
 class FakePhotoStore : PhotoStore {

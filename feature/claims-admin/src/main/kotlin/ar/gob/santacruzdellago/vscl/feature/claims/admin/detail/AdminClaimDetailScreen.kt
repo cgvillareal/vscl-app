@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -26,7 +25,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -158,7 +156,7 @@ fun AdminClaimDetailScreen(
             state.error?.let { StaleDataNotice(it.asString(), callbacks.onRetry) }
             Header(claim, state)
             if (claim.needsSeverityReview) SeverityReview(claim)
-            ActionButtons(claim, state.actions, enabled = !state.isBusy, onAction = callbacks.onAction)
+            ActionsSection(claim, state.actions, enabled = !state.isBusy, onAction = callbacks.onAction)
             CitizenReport(claim, callbacks)
             CitizenRating(claim)
             Photos(state.photos)
@@ -209,41 +207,6 @@ private fun SeverityReview(claim: InboxClaim) {
             if (!claim.severityConfirmed) Text(stringResource(R.string.feature_claims_admin_review_severity))
             claim.followersMaxSeverity?.takeIf { it > claim.severity }?.let {
                 Text(stringResource(R.string.feature_claims_admin_followers_higher, it.word()))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ActionButtons(
-    claim: InboxClaim,
-    actions: List<StaffAction>,
-    enabled: Boolean,
-    onAction: (StaffAction) -> Unit,
-) {
-    if (actions.isEmpty()) return
-    Text(stringResource(R.string.feature_claims_admin_actions), style = MaterialTheme.typography.titleMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceS)) {
-        actions.forEach { action ->
-            val label = if (action == StaffAction.CONFIRM_SEVERITY) {
-                stringResource(action.labelRes(), claim.severity.word())
-            } else {
-                stringResource(action.labelRes())
-            }
-            val primary =
-                action == StaffAction.CONFIRM_SEVERITY || action == StaffAction.MITIGATE || action == StaffAction.TAKE
-            if (primary) {
-                Button(onClick = {
-                    onAction(action)
-                }, enabled = enabled, modifier = Modifier.heightIn(min = Dimens.MinTouchTarget)) {
-                    Text(label)
-                }
-            } else {
-                OutlinedButton(
-                    onClick = { onAction(action) },
-                    enabled = enabled,
-                    modifier = Modifier.heightIn(min = Dimens.MinTouchTarget),
-                ) { Text(label) }
             }
         }
     }
@@ -374,7 +337,11 @@ private fun AdminClaimDetailPreview() {
                     StaffAction.CONFIRM_SEVERITY,
                     StaffAction.ADJUST_SEVERITY,
                     StaffAction.TAKE,
+                    StaffAction.DERIVE,
+                    StaffAction.REJECT,
+                    StaffAction.ASSIGN,
                     StaffAction.MITIGATE,
+                    StaffAction.NOTE,
                 ),
                 history = listOf(
                     StaffEvent(
